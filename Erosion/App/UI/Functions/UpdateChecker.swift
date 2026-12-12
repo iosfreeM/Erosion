@@ -22,11 +22,11 @@ enum UpdateCheckStatus {
     var buttonText: String {
         switch self {
         case .upToDate:
-            return "Up to date."
+            return "Установлена последняя версия."
         case .failed:
-            return "Failed to check for updates!"
+            return "Не удалось проверить обновления!"
         case .idle:
-            return "Check for Updates"
+            return "Проверить обновления"
         }
     }
 }

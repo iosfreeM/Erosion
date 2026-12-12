@@ -62,3 +62,14 @@ func isSolariumUI() -> Bool {
 func openApp(withBID bid: String) {
     LSApplicationWorkspace().openApplication(withBundleID: bid)
 }
+
+
+// MARK: user interface
+extension View {
+    @ViewBuilder
+    func adaptiveListMargin() -> some View {
+        if #available(iOS 26.0, *) {
+            self.contentMargins(.top, 1)
+        }
+    }
+}
