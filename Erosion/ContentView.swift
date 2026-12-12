@@ -19,17 +19,17 @@ struct ContentView: View {
                     LogView()
                         .modifier(TerminalPlatter())
                 } header: {
-                    HeaderLabel("Logs", symbol: "apple.terminal")
+                    HeaderLabel("Журнал", symbol: "apple.terminal")
                 } footer: {
-                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.\nJoin our [Discord!](https://jailbreak.party/discord)")
+                    Text("Сделано с любовью командой [jailbreak.party](https://jailbreak.party).\nЗаходи в наш [Discord!](https://jailbreak.party/discord)")
                 }
                 
                 Section {
-                    Button("Respring") {
+                    Button("Респринг") {
                         mgr.shouldRespring = true
                     }
                 } header: {
-                    HeaderLabel("Actions", symbol: "gear")
+                    HeaderLabel("Действия", symbol: "gear")
                 }
             }
             .navigationTitle("Erosion")
@@ -39,7 +39,7 @@ struct ContentView: View {
                     Button {
                         showSettings = true
                     } label: {
-                        Label("Settings", systemImage: "gear")
+                        Label("Настройки", systemImage: "gear")
                             .labelStyle(.iconOnly)
                     }
                 }

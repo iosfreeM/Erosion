@@ -46,14 +46,9 @@ struct ErosionApp: App {
                         TabView(selection: $currentTab) {
                             TweaksView()
                                 .tabItem {
-                                    Label("Tweaks", systemImage: "wrench.and.screwdriver")
+                                    Label("Твики", systemImage: "wrench.and.screwdriver")
                                 }
                                 .id(0)
-                            FMRootView()
-                                .tabItem {
-                                    Label("File Browser", systemImage: "folder")
-                                }
-                                .id(1)
                         }
                         .toolbar(.hidden)
                     }
@@ -61,19 +56,14 @@ struct ErosionApp: App {
                     TabView {
                         ContentView()
                             .tabItem {
-                                Label("Home", systemImage: "house")
+                                Label("Главная", systemImage: "house")
                             }
                             .id(0)
                         TweaksView()
                             .tabItem {
-                                Label("Tweaks", systemImage: "wrench.and.screwdriver")
+                                Label("Твики", systemImage: "wrench.and.screwdriver")
                             }
                             .id(1)
-                        FMRootView()
-                            .tabItem {
-                                Label("File Browser", systemImage: "folder")
-                            }
-                            .id(2)
                     }
                 }
             }
@@ -100,12 +90,12 @@ struct ErosionApp: App {
                 print("[*] Erosion v\(AppInfo.appVersion) (\(build))")
                 print("[*] Running on \(UIDevice.current.systemName) \(UIDevice.current.systemVersion), \(machineName())")
                 if !isSupported() && !AppInfo.isDebug {
-                    Alertinator.shared.alert(title: "Your \(device.systemName) version is not supported!", body: AppMsg.unsupported, showCancel: false, actionLabel: "Exit", action: { exitinator() })
+                    Alertinator.shared.alert(title: "Ваша версия \(device.systemName) не поддерживается!", body: AppMsg.unsupported, showCancel: false, actionLabel: "Выйти", action: { exitinator() })
                 }
                 group = wq.getAppGroup()
                 if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug {
                     // Idiot checker - Skadz 2026-11-09
-                    Alertinator.shared.alert(title: "Using default App Group!", body: "Erosion was unable to detect its App Group ID and will be using a default value. The exploit will likely fail and tweaks will not work. If you are using LiveContainer or a paid/enterprise certificate, that is likely causing this issue. It is recommended to install Erosion using your own Apple ID and a reliable tool of choice. Please do not ask for support if things are not working.", showCancel: false, actionLabel: "I understand and will not complain.", action: {})
+                    Alertinator.shared.alert(title: "Используется App Group по умолчанию!", body: "Erosion не смог определить ID своей App Group и будет использовать значение по умолчанию. Эксплойт, скорее всего, не сработает, а твики не будут работать. Если вы используете LiveContainer или платный/корпоративный сертификат, причина, вероятно, в этом. Рекомендуется установить Erosion через свой Apple ID с помощью надёжного инструмента. Пожалуйста, не обращайтесь за поддержкой, если что-то не работает.", showCancel: false, actionLabel: "Понимаю и не буду жаловаться.", action: {})
                 }
                 print("(wq) Using app group: \(group)")
             }
@@ -113,7 +103,7 @@ struct ErosionApp: App {
                 await UpdateChecker.shared.getLatestUpdate()
                 
                 if let update = UpdateChecker.shared.availableUpdate {
-                    Alertinator.shared.alert(title: "Update Available!", body: "A newer release of Erosion (\(update.name)) is available! Would you like to open the release page?", actionLabel: "Open", action: {
+                    Alertinator.shared.alert(title: "Доступно обновление!", body: "Вышла новая версия Erosion (\(update.name))! Открыть страницу релиза?", actionLabel: "Открыть", action: {
                         openURL(update.url)
                     })
                 }
