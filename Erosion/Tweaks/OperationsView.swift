@@ -20,13 +20,13 @@ struct OperationsView: View {
     var body: some View {
         List {
             Section {
-                TextField("Path", text: $path)
+                TextField("Путь", text: $path)
                     .disabled(isAcc)
                 HStack {
-                    Button("Grant Access") {
+                    Button("Получить доступ") {
                         let res = wq.grantAccess(path: path)
                         if !res.0 {
-                            Alertinator.shared.alert(title: "Failed to get access to \(path)!", body: "\(res.1): \(res.2)")
+                            Alertinator.shared.alert(title: "Не удалось получить доступ к \(path)!", body: "\(res.1): \(res.2)")
                         } else {
                             isAcc = true
                         }
@@ -36,29 +36,29 @@ struct OperationsView: View {
                         Spacer()
                         HStack {
                             Image(systemName: "checkmark")
-                            Text("Access Granted")
+                            Text("Доступ получен")
                         }
                         .foregroundStyle(.green)
                     }
                 }
                 if isAcc {
-                    Button("Change Path", role: .destructive) {
+                    Button("Сменить путь", role: .destructive) {
                         isAcc = false
                         imprtName = ""
                         imprtData = Data()
                     }
                     
-                    Button("Export File") {
+                    Button("Экспорт файла") {
                         presentShareSheet(with: URL(fileURLWithPath: path))
                     }
                 }
             } header: {
-                HeaderLabel("Target", symbol: "dot.scope")
+                HeaderLabel("Цель", symbol: "dot.scope")
             }
             
             Section {
                 HStack {
-                    Button("Import File") {
+                    Button("Импорт файла") {
                         showImporter = true
                     }
                     .disabled(!imprtData.isEmpty)
@@ -70,7 +70,7 @@ struct OperationsView: View {
                     }
                 }
                 
-                Button("Overwrite File") {
+                Button("Перезаписать файл") {
                     do {
                         let targetURL = URL(fileURLWithPath: path)
                         try imprtData.write(to: targetURL)
@@ -78,12 +78,12 @@ struct OperationsView: View {
                         Haptic.shared.play(.soft)
                     } catch {
                         print("(ov) failed to overwrite: \(error.localizedDescription)")
-                        Alertinator.shared.alert(title: "Failed to overwrite file!", body: "Make sure that your paths are correct and that you have access. Check error logs for more detailed information.")
+                        Alertinator.shared.alert(title: "Не удалось перезаписать файл!", body: "Убедитесь, что пути указаны верно и у вас есть доступ. Подробности смотрите в журнале ошибок.")
                     }
                 }
                 .disabled(imprtData.isEmpty)
                 
-                Button("Move File") {
+                Button("Переместить файл") {
                     do {
                         let targetURL = URL(fileURLWithPath: path)
                         try imprtData.write(to: targetURL)
@@ -91,12 +91,12 @@ struct OperationsView: View {
                         Haptic.shared.play(.soft)
                     } catch {
                         print("(ov) failed to move: \(error.localizedDescription)")
-                        Alertinator.shared.alert(title: "Failed to move file!", body: "Make sure that your paths are correct and that you have access. Check error logs for more detailed information.")
+                        Alertinator.shared.alert(title: "Не удалось переместить файл!", body: "Убедитесь, что пути указаны верно и у вас есть доступ. Подробности смотрите в журнале ошибок.")
                     }
                 }
                 .disabled(imprtData.isEmpty)
                 
-                Button("Delete File", role: .destructive) {
+                Button("Удалить файл", role: .destructive) {
                     do {
                         let targetURL = URL(fileURLWithPath: path)
                         try fm.removeItem(at: targetURL)
@@ -104,15 +104,15 @@ struct OperationsView: View {
                         Haptic.shared.play(.heavy)
                     } catch {
                         print("(ov) failed to delete: \(error.localizedDescription)")
-                        Alertinator.shared.alert(title: "Failed to delete file!", body: "Make sure that your paths are correct and that you have access. Check error logs for more detailed information.")
+                        Alertinator.shared.alert(title: "Не удалось удалить файл!", body: "Убедитесь, что пути указаны верно и у вас есть доступ. Подробности смотрите в журнале ошибок.")
                     }
                 }
                 .disabled(imprtData.isEmpty)
             } header: {
-                HeaderLabel("Operations", symbol: "wrench.and.screwdriver")
+                HeaderLabel("Операции", symbol: "wrench.and.screwdriver")
             }
         }
-        .navigationTitle("File Operations")
+        .navigationTitle("Операции с файлами")
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item]) { result in
             handleImport(result)
         }
@@ -133,11 +133,11 @@ struct OperationsView: View {
                 imprtName = recURL.lastPathComponent
             } catch {
                 print("(ov) failed to import file: \(error.localizedDescription)")
-                Alertinator.shared.alert(title: "Failed to import file!", body: "This file is likely invaild, corrupted, or inaccessible. Please try a different overwrite file.")
+                Alertinator.shared.alert(title: "Не удалось импортировать файл!", body: "Файл, вероятно, недействителен, повреждён или недоступен. Попробуйте другой файл для перезаписи.")
             }
         case .failure(let error):
             print("(ov) failed to import file: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to import file!", body: "This file is likely invaild, corrupted, or inaccessible. Please try a different overwrite file.")
+            Alertinator.shared.alert(title: "Не удалось импортировать файл!", body: "Файл, вероятно, недействителен, повреждён или недоступен. Попробуйте другой файл для перезаписи.")
         }
     }
 }

@@ -12,13 +12,13 @@ import UniformTypeIdentifiers
 let pbHandler = PBHandler()
 
 enum PBMsg {
-    static var noTendies = "Import some tendies to start applying custom wallpapers."
-    static var tooManyTendies = "You can only set a maximum of 15 wallpapers at a time. De-select another wallpaper pack if you'd like to apply this one!"
-    static var limitWarning = "You have more than five wallpapers set. This may cause some wallpapers to not show up properly. Are you still sure that you'd like to apply these wallpapers?"
-    static var corruption = "Please ensure that none of your wallpapers are corrupted, and try again."
-    static var finishApply = "PosterBoard will open once you continue. Please kill it from the App Switcher. If no wallpapers show up, try resetting Collections, MercuryPoster, or Videos in the settings."
-    static var applyInfo = "If no wallpapers appear inside of PosterBoard, reset Collections in Settings and try again."
-    static var imprtFailed = "Ensure that you've selected a vaild wallpaper file and try again."
+    static var noTendies = "Импортируйте файлы .tendies, чтобы начать ставить свои обои."
+    static var tooManyTendies = "Можно ставить не более 15 обоев за раз. Снимите выбор с другого набора, чтобы применить этот!"
+    static var limitWarning = "Выбрано больше пяти обоев. Из-за этого некоторые обои могут отображаться неправильно. Всё равно применить эти обои?"
+    static var corruption = "Убедитесь, что ни один из файлов обоев не повреждён, и попробуйте снова."
+    static var finishApply = "После продолжения откроется PosterBoard. Закройте его в переключателе приложений. Если обои не появились, попробуйте сбросить Collections, MercuryPoster или Videos в настройках."
+    static var applyInfo = "Если обои не появились в PosterBoard, сбросьте Collections в настройках и попробуйте снова."
+    static var imprtFailed = "Убедитесь, что выбран корректный файл обоев, и попробуйте снова."
 }
 
 struct PosterBoardView: View {
@@ -43,7 +43,7 @@ struct PosterBoardView: View {
                         showImporter = true
                     } label: {
                         VStack(alignment: .leading) {
-                            CompactAlert(title: "No tendies imported!", symbol: "exclamationmark.triangle.fill", text: PBMsg.noTendies)
+                            CompactAlert(title: "Нет импортированных tendies!", symbol: "exclamationmark.triangle.fill", text: PBMsg.noTendies)
                                 .padding(.horizontal, 15)
                         }
                         .frame(alignment: .leading)
@@ -54,7 +54,7 @@ struct PosterBoardView: View {
                     ForEach($tendiesArray) { $tendies in
                         Button {
                             if !tendies.isOn && tendiesArray.filter({ $0.isOn }).flatMap({ $0.descrNames }).count > 15 {
-                                Alertinator.shared.alert(title: "Max wallpaper limit reached!", body: PBMsg.tooManyTendies)
+                                Alertinator.shared.alert(title: "Достигнут лимит обоев!", body: PBMsg.tooManyTendies)
                             } else {
                                 tendies.isOn.toggle()
                             }
@@ -67,7 +67,7 @@ struct PosterBoardView: View {
                                     Text(tendies.name)
                                         .lineLimit(1)
                                         .fontWeight(.medium)
-                                    Text("\(tendies.descrNames.count) wallpaper" + (tendies.descrNames.count == 1 ? "" : "s"))
+                                    Text("Обоев: \(tendies.descrNames.count)")
                                         .font(.footnote)
                                         .foregroundStyle(.secondary)
                                 }
@@ -107,7 +107,7 @@ struct PosterBoardView: View {
                                     let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
                                     fsHandlers.openInFilesApp(url)
                                 } label: {
-                                    Label("Show Data Folder", systemImage: "folder")
+                                    Label("Показать папку с данными", systemImage: "folder")
                                 }
                                 
                                 Button(role: .destructive) {
@@ -117,7 +117,7 @@ struct PosterBoardView: View {
                                         tendiesArray.removeAll { $0.id == tendies.id }
                                     }
                                 } label: {
-                                    Label("Delete", systemImage: "trash")
+                                    Label("Удалить", systemImage: "trash")
                                 }
                             }
                         }
@@ -127,7 +127,7 @@ struct PosterBoardView: View {
                 .foregroundStyle(Color(.label))
             }
         }
-        .navigationTitle("Wallpapers")
+        .navigationTitle("Обои")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             DispatchQueue.global(qos: .userInitiated).async {
@@ -139,7 +139,7 @@ struct PosterBoardView: View {
                 Button {
                     showImporter = true
                 } label: {
-                    ButtonLabel("Import .tendies", symbol: "arrow.down.doc")
+                    ButtonLabel("Импорт .tendies", symbol: "arrow.down.doc")
                 }
             }
             .buttonStyle(ActionButtonStyle())
@@ -156,20 +156,20 @@ struct PosterBoardView: View {
                         }
                         tendiesArray.removeAll()
                     } label: {
-                        Label("Clear Imports", systemImage: "xmark")
+                        Label("Очистить импорт", systemImage: "xmark")
                     }
                     Button(role: .destructive) {
                         let _ = resetWallpapers(for: PBPath.wpKit)
                         let _ = resetWallpapers(for: PBPath.mercury)
                         let _ = resetWallpapers(for: PBPath.photos)
                     } label: {
-                        Label("Reset Wallpapers", systemImage: "trash")
+                        Label("Сбросить обои", systemImage: "trash")
                     }
                     Divider()
                     Button {
                         openApp(withBID: SysBID.poster)
                     } label: {
-                        Label("Open PosterBoard", systemImage: "arrow.up.right.square")
+                        Label("Открыть PosterBoard", systemImage: "arrow.up.right.square")
                     }
                 } label: {
                     Image(systemName: "ellipsis")
@@ -177,14 +177,14 @@ struct PosterBoardView: View {
             }
             
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Apply", role: .adaptiveConfirm) {
+                Button("Применить", role: .adaptiveConfirm) {
                     if !hasShownFirstRunMsg {
-                        Alertinator.shared.alert(title: "Before you begin...", body: PBMsg.applyInfo, actionLabel: "Continue", action: {
+                        Alertinator.shared.alert(title: "Прежде чем начать...", body: PBMsg.applyInfo, actionLabel: "Продолжить", action: {
                             hasShownFirstRunMsg = true
                             proceed()
                         })
                     } else if tendiesArray.filter({ $0.isOn }).flatMap({ $0.descrNames }).count > 5 {
-                        Alertinator.shared.alert(title: "Before you begin...", body: PBMsg.limitWarning, actionLabel: "Confirm", action: {
+                        Alertinator.shared.alert(title: "Прежде чем начать...", body: PBMsg.limitWarning, actionLabel: "Подтвердить", action: {
                             proceed()
                         })
                     } else {
@@ -196,13 +196,13 @@ struct PosterBoardView: View {
                         let res = applyObjects(tendiesArray.filter { $0.isOn })
                         if !res.0 {
                             if res.1.contains("an item with the same name already exists") {
-                                Alertinator.shared.alert(title: "Failed to apply wallpapers!", body: "Some of the wallpapers you selected have already been added.")
+                                Alertinator.shared.alert(title: "Не удалось применить обои!", body: "Некоторые из выбранных обоев уже добавлены.")
                             } else {
-                                Alertinator.shared.alert(title: "Failed to apply wallpapers!", body: PBMsg.corruption)
+                                Alertinator.shared.alert(title: "Не удалось применить обои!", body: PBMsg.corruption)
                             }
                         } else {
                             Haptic.shared.play(.soft)
-                            Alertinator.shared.alert(title: "Restart PosterBoard to finish applying!", body: PBMsg.finishApply, showCancel: false, actionLabel: "Continue", action: { openApp(withBID: SysBID.poster) })
+                            Alertinator.shared.alert(title: "Перезапустите PosterBoard, чтобы завершить применение!", body: PBMsg.finishApply, showCancel: false, actionLabel: "Продолжить", action: { openApp(withBID: SysBID.poster) })
                         }
                     }
                 }
@@ -213,7 +213,7 @@ struct PosterBoardView: View {
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item]) { result in
             let res = handleImport(result)
             if !res {
-                Alertinator.shared.alert(title: "Failed to import .tendies!", body: PBMsg.imprtFailed)
+                Alertinator.shared.alert(title: "Не удалось импортировать .tendies!", body: PBMsg.imprtFailed)
             }
         }
     }
@@ -224,7 +224,7 @@ struct PosterBoardView: View {
                 try fm.createDirIfNeeded(at: AppURL.pb)
                 try fm.createDirIfNeeded(at: AppURL.pbFolders)
             } catch {
-                Alertinator.shared.alert(title: "Failed to setup PosterBoard tweaks!", body: AppMsg.opFailed)
+                Alertinator.shared.alert(title: "Не удалось настроить твики PosterBoard!", body: AppMsg.opFailed)
             }
         }
     }

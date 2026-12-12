@@ -24,20 +24,20 @@ struct CustomKeyView: View {
     var body: some View {
         List {
             Section {
-                TextField("Key", text: $cstkKey)
-                TextField("Value", value: $cstkValue, format: .number)
+                TextField("Ключ", text: $cstkKey)
+                TextField("Значение", value: $cstkValue, format: .number)
                     .keyboardType(.numberPad)
-                Button("Add Key") {
+                Button("Добавить ключ") {
                     if cstkKey.isEmpty || cstkValue == nil {
-                        Alertinator.shared.alert(title: "This seems like an invaild key!", body: "Try putting something inside of this field, and then try again!")
+                        Alertinator.shared.alert(title: "Похоже, ключ недействителен!", body: "Введите что-нибудь в это поле и попробуйте снова!")
                     } else if let _ = customKeys.firstIndex(where: { $0.key == cstkKey }) {
-                        Alertinator.shared.alert(title: "This key has already been added!", body: "Scroll to that key if you'd like to modify it.")
+                        Alertinator.shared.alert(title: "Этот ключ уже добавлен!", body: "Найдите этот ключ в списке, чтобы изменить его.")
                     } else {
                         customKeys.append(MGCustomKey(key: cstkKey, value: cstkValue ?? 0))
                     }
                 }
             } header: {
-                HeaderLabel("Add Keys", symbol: "plus")
+                HeaderLabel("Добавление ключей", symbol: "plus")
             }
             
             Section {
@@ -55,7 +55,7 @@ struct CustomKeyView: View {
                 }
             }
         }
-        .navigationTitle("Custom Keys")
+        .navigationTitle("Свои ключи")
         .scrollDismissesKeyboard(.interactively)
         .sheet(item: $itemToEdit) { item in
             EditorPane(item: item)
@@ -87,18 +87,18 @@ struct CustomKeyView: View {
                     Text(item.key)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .modifier(TextFieldBackground())
-                    TextField("Value", value: $item.value, format: .number)
+                    TextField("Значение", value: $item.value, format: .number)
                         .modifier(TextFieldBackground())
                 }
                 .padding(.horizontal)
-                .navigationTitle("Modify Key")
+                .navigationTitle("Изменить ключ")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
                             dismiss()
                         } label: {
-                            Label("Close", systemImage: "xmark")
+                            Label("Закрыть", systemImage: "xmark")
                                 .labelStyle(.iconOnly)
                         }
                     }
@@ -110,7 +110,7 @@ struct CustomKeyView: View {
                             }
                             dismiss()
                         } label: {
-                            Label("Confirm", systemImage: "checkmark")
+                            Label("Подтвердить", systemImage: "checkmark")
                                 .labelStyle(.iconOnly)
                         }
                     }

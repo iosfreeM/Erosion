@@ -35,21 +35,21 @@ struct KeypadView: View {
             }
             .safeAreaInset(edge: .top) {
                 VStack(spacing: 2) {
-                    Text("Key Size")
+                    Text("Размер клавиш")
                     Picker("", selection: $size) {
                         ForEach(KPSize.allCases, id: \.self) { kpSize in
                             Text(kpSize.label + (kpSize == .custom ? " (\(custW)x\(custH))" : "")).tag(kpSize)
                         }
                     }
-                    .alert("What would you like the custom size to be?", isPresented: $showSizeAlert) {
-                        TextField("Width", value: $custW, format: .number)
+                    .alert("Какой размер клавиш вы хотите задать?", isPresented: $showSizeAlert) {
+                        TextField("Ширина", value: $custW, format: .number)
                             .keyboardType(.numberPad)
-                        TextField("Height", value: $custH, format: .number)
+                        TextField("Высота", value: $custH, format: .number)
                             .keyboardType(.numberPad)
-                        Button("Cancel", role: .cancel) {
+                        Button("Отмена", role: .cancel) {
                             size = .defSize
                         }
-                        Button("Set") {
+                        Button("Задать") {
                             kpMgr.changeSizeOfKeypads(size: size, custW: custW, custH: custH)
                         }
                     }
@@ -68,12 +68,12 @@ struct KeypadView: View {
                 Button {
                     let res = kpMgr.applyKeypadItems()
                     if res {
-                        Alertinator.shared.alert(title: "Successfully applied custom keypads!", body: KPMsg.applyComp, actionLabel: "Open Phone", action: {
+                        Alertinator.shared.alert(title: "Свои клавиши успешно применены!", body: KPMsg.applyComp, actionLabel: "Открыть Телефон", action: {
                             openApp(withBID: SysBID.phone)
                         })
                         Haptic.shared.play(.soft)
                     } else {
-                        Alertinator.shared.alert(title: "Failed to apply custom keypads!", body: AppMsg.opFailed)
+                        Alertinator.shared.alert(title: "Не удалось применить свои клавиши!", body: AppMsg.opFailed)
                     }
                 } label: {
                     Image(systemName: "checkmark")
@@ -83,7 +83,7 @@ struct KeypadView: View {
                 .padding(.top, 10)
             }
         }
-        .navigationTitle(isPad() ? "" : "Dialer Themer")
+        .navigationTitle(isPad() ? "" : "Темы набора номера")
         .frame(maxWidth: 325)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -92,48 +92,48 @@ struct KeypadView: View {
                     Button {
                         kpMgr.maskKeysIntoCircle(size: size, custW: custW, custH: custH)
                     } label: {
-                        Label("Mask Keys", systemImage: "circle")
+                        Label("Маскировать клавиши", systemImage: "circle")
                     }
                     Button {
                         size = .defSize
                         kpMgr.getCurrentKeypads()
                     } label: {
-                        Label("Get Current Keys", systemImage: "goforward")
+                        Label("Получить текущие клавиши", systemImage: "goforward")
                     }
                     Button {
                         openApp(withBID: SysBID.phone)
                     } label: {
-                        Label("Open Phone", systemImage: "arrow.up.right.square")
+                        Label("Открыть Телефон", systemImage: "arrow.up.right.square")
                     }
                     Divider()
                     Button {
                         size = .defSize
                         kpMgr.clearKeypads()
                     } label: {
-                        Label("Clear Keys", systemImage: "xmark")
+                        Label("Очистить клавиши", systemImage: "xmark")
                     }
                     Button(role: .destructive) {
-                        Alertinator.shared.alert(title: "Are you sure you'd like to reset your keys?", body: KPMsg.resetWarn, actionLabel: "Confirm", action: {
+                        Alertinator.shared.alert(title: "Точно сбросить клавиши?", body: KPMsg.resetWarn, actionLabel: "Подтвердить", action: {
                             let res = kpMgr.resetKeypadItems()
                             if res {
                                 kpMgr.mpKeypad = emptyKeypadArray
                                 kpMgr.getCurrentKeypads()
-                                Alertinator.shared.alert(title: "Successfully reset dialer keys!", body: KPMsg.applyComp)
+                                Alertinator.shared.alert(title: "Клавиши набора номера успешно сброшены!", body: KPMsg.applyComp)
                             } else {
-                                Alertinator.shared.alert(title: "Failed to reset dialer keys!", body: AppMsg.opFailed)
+                                Alertinator.shared.alert(title: "Не удалось сбросить клавиши набора номера!", body: AppMsg.opFailed)
                             }
                         })
                     } label: {
-                        Label("Reset Keys", systemImage: "trash")
+                        Label("Сбросить клавиши", systemImage: "trash")
                     }
                 } label: {
-                    Label("Menu", systemImage: "ellipsis")
+                    Label("Меню", systemImage: "ellipsis")
                         .labelStyle(.iconOnly)
                 }
             }
             ToolbarSpacer(placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Import") {
+                Button("Импорт") {
                     showFileImporter = true
                 }
             }
@@ -217,11 +217,11 @@ struct KeypadView: View {
                 }
             } catch {
                 print("(kp) failed to import theme: \(error.localizedDescription)")
-                Alertinator.shared.alert(title: "Failed to import file!", body: AppMsg.opFailed)
+                Alertinator.shared.alert(title: "Не удалось импортировать файл!", body: AppMsg.opFailed)
             }
         case .failure(let error):
             print("(kp) failed to import file: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to import file!", body: "\(error.localizedDescription)")
+            Alertinator.shared.alert(title: "Не удалось импортировать файл!", body: "\(error.localizedDescription)")
         }
     }
     

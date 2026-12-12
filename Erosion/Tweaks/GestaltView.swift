@@ -37,10 +37,10 @@ struct GestaltView: View {
             List {
                 Section {
                     HStack {
-                        Picker("Subtype", selection: $mgSubtype) {
-                            Text("Original (\(mgOgSubtype))").tag(mgOgSubtype)
+                        Picker("Подтип", selection: $mgSubtype) {
+                            Text("Оригинал (\(mgOgSubtype))").tag(mgOgSubtype)
                             if isDynamIslandHD() && doubleSysVrs() < 19.0 {
-                                Text("Disable Dynamic Island").tag(2436)
+                                Text("Отключить Dynamic Island").tag(2436)
                             }
                             Text("iPhone 14 Pro").tag(2436)
                             Text("iPhone 14 Pro Max").tag(2796)
@@ -56,63 +56,63 @@ struct GestaltView: View {
                                 Text("iPhone 18 Pro Max").tag(2670)
                             }
                             if isHomeButtonHD() {
-                                Text("iPhone X Gestures").tag(2436)
+                                Text("Жесты iPhone X").tag(2436)
                             }
                         }
                         Spacer()
                         Button {
-                            Alertinator.shared.alert(title: "Subtype Info", body: MGMsg.subtype)
+                            Alertinator.shared.alert(title: "О подтипе", body: MGMsg.subtype)
                         } label: {
                             Image(systemName: "info.circle")
                                 .frame(width: 24, height: 22)
                         }
                         .buttonStyle(.plain)
                     }
-                    Toggle("Custom Device Name", isOn: $mgEnableDeviceName)
+                    Toggle("Своё имя устройства", isOn: $mgEnableDeviceName)
                     if mgEnableDeviceName {
-                        TextField("Device Name", text: $mgDeviceName)
+                        TextField("Имя устройства", text: $mgDeviceName)
                     }
                 } header: {
-                    HeaderLabel("Artwork", symbol: "paintbrush.pointed")
+                    HeaderLabel("Оформление экрана", symbol: "paintbrush.pointed")
                 }
                 
                 if !isDynamIslandHD() || !isAODHD() || !isBootChimeHD() || !isChargeLimitHD() || mgOverrideGates {
                     Section {
                         if !isDynamIslandHD() || mgOverrideGates {
-                            PlainToggle("Enable Dynamic Island", minVrs: 19.0, isOn: store.mgKeyBinding([MGKey.island]))
+                            PlainToggle("Включить Dynamic Island", minVrs: 19.0, isOn: store.mgKeyBinding([MGKey.island]))
                         }
                         if !isAODHD() || mgOverrideGates {
-                            PlainToggle("Enable AOD", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.AOD, MGKey.AOTime]))
+                            PlainToggle("Включить AOD", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.AOD, MGKey.AOTime]))
                             if store.isEnabled([MGKey.AOD]) {
-                                PlainToggle("Enable AOD Vibrancy", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.AODVibrancy]))
+                                PlainToggle("Включить AOD Vibrancy", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.AODVibrancy]))
                             }
                         }
                         if !isBootChimeHD() || mgOverrideGates {
-                            PlainToggle("Enable Charge Limit", minVrs: 17.0, isOn: store.mgKeyBinding([MGKey.chargeLim]))
+                            PlainToggle("Включить лимит зарядки", minVrs: 17.0, isOn: store.mgKeyBinding([MGKey.chargeLim]))
                         }
                         if !isChargeLimitHD() || mgOverrideGates {
-                            PlainToggle("Enable Boot Chime", isOn: store.mgKeyBinding([MGKey.bootChime]))
+                            PlainToggle("Включить звук загрузки", isOn: store.mgKeyBinding([MGKey.bootChime]))
                         }
                     } header: {
-                        HeaderLabel("Hardware Features", symbol: "gearshape")
+                        HeaderLabel("Функции устройства", symbol: "gearshape")
                     }
                 }
                 
                 Section {
-                    PlainToggle("Enable Internal Install", infoType: .info, infoMessage: MGMsg.intInstall, isOn: store.mgKeyBinding([MGKey.intInstall]))
-                    PlainToggle("Enable Internal Storage", infoType: .info, infoMessage: MGMsg.intStorage, isOn: store.mgKeyBinding([MGKey.intStorage]))
+                    PlainToggle("Включить Internal Install", infoType: .info, infoMessage: MGMsg.intInstall, isOn: store.mgKeyBinding([MGKey.intInstall]))
+                    PlainToggle("Включить Internal Storage", infoType: .info, infoMessage: MGMsg.intStorage, isOn: store.mgKeyBinding([MGKey.intStorage]))
                 } header: {
-                    HeaderLabel("Internal", symbol: "ant")
+                    HeaderLabel("Внутренние", symbol: "ant")
                 }
                 .disabled(store.isEnabled([MGKey.appIntell]))
                 
                 Section {
-                    PlainToggle("Enable SRD UI", minVrs: 26.0, isOn: store.mgKeyBinding([MGKey.srd]))
+                    PlainToggle("Включить SRD UI", minVrs: 26.0, isOn: store.mgKeyBinding([MGKey.srd]))
                     if showRegionTweak {
-                        PlainToggle("Disable Region Restrictions", isOn: store.mgRegionRestrictionsBinding())
+                        PlainToggle("Отключить региональные ограничения", isOn: store.mgRegionRestrictionsBinding())
                     }
                     if !isAppleIntellHD() || mgOverrideGates {
-                        PlainToggle("Enable Apple Intelligence", minVrs: 18.1, isOn: store.mgKeyBinding([MGKey.appIntell]))
+                        PlainToggle("Включить Apple Intelligence", minVrs: 18.1, isOn: store.mgKeyBinding([MGKey.appIntell]))
                             .onChange(of: store.mgKeyBinding([MGKey.appIntell]).wrappedValue) { (oldVal, newVal) in
                                 if newVal {
                                     store.mgPullKeys([MGKey.intStorage, MGKey.intInstall])
@@ -120,8 +120,8 @@ struct GestaltView: View {
                             }
                     }
                     HStack(spacing: 10) {
-                        Picker("Spoofing", selection: $mgProductType) {
-                            Text("Default").tag(ogMachineName)
+                        Picker("Подмена модели", selection: $mgProductType) {
+                            Text("По умолчанию").tag(ogMachineName)
                             if ogMachineName.contains("Pad") {
                                 if doubleSysVrs() >= 17.4 {
                                     Text("iPad Pro 11-inch (M4)").tag("iPad16,3")
@@ -152,7 +152,7 @@ struct GestaltView: View {
                             }
                         }
                         Button {
-                            Alertinator.shared.alert(title: "Device Spoofing Info", body: isAppleIntellHD() ? MGMsg.spoofUseless : MGMsg.spoofAI)
+                            Alertinator.shared.alert(title: "О подмене устройства", body: isAppleIntellHD() ? MGMsg.spoofUseless : MGMsg.spoofAI)
                         } label: {
                             Image(systemName: "info.circle")
                                 .frame(width: 24, height: 22)
@@ -160,38 +160,38 @@ struct GestaltView: View {
                         .buttonStyle(.plain)
                     }
                 } header: {
-                    HeaderLabel("Eligibility", symbol: "flag")
+                    HeaderLabel("Доступность функций", symbol: "flag")
                 }
                 
                 Section {
                     if !isCrashDectHD() || mgOverrideGates {
-                        PlainToggle("Crash Detection", isOn: store.mgKeyBinding([MGKey.crashDet]))
+                        PlainToggle("Обнаружение аварий", isOn: store.mgKeyBinding([MGKey.crashDet]))
                     }
                     if !isPWMHD() || mgOverrideGates {
-                        PlainToggle("Pulse Width Modulation", minVrs: 19.0, isOn: store.mgKeyBinding([MGKey.pwm]))
+                        PlainToggle("Широтно-импульсная модуляция", minVrs: 19.0, isOn: store.mgKeyBinding([MGKey.pwm]))
                     }
                     if ogMachineName.contains("iPhone") || mgOverrideGates {
                         PlainToggle("Apple Pencil", isOn: store.mgKeyBinding([MGKey.appPencil]))
                     }
                     if !isCamControlHD() || mgOverrideGates {
-                        PlainToggle("Camera Control", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.camButton, MGKey.grapPefr]))
+                        PlainToggle("Кнопка камеры", minVrs: 18.0, isOn: store.mgKeyBinding([MGKey.camButton, MGKey.grapPefr]))
                     }
                     if !isActionButtonHD() || mgOverrideGates {
-                        PlainToggle("Action Button", minVrs: 17.0, isOn: store.mgKeyBinding([MGKey.actButton]))
+                        PlainToggle("Кнопка действия", minVrs: 17.0, isOn: store.mgKeyBinding([MGKey.actButton]))
                     }
                     if isHomeButtonHD() || mgOverrideGates {
-                        PlainToggle("Tap to Wake", isOn: store.mgKeyBinding([MGKey.tapToWake]))
+                        PlainToggle("Пробуждение касанием", isOn: store.mgKeyBinding([MGKey.tapToWake]))
                     }
                 } header: {
-                    HeaderLabel("Preference Bundles", symbol: "gear")
+                    HeaderLabel("Пакеты настроек", symbol: "gear")
                 }
                 
                 Section {
                     if machineName().contains("iPad") || mgOverrideGates {
-                        PlainToggle("Enable Stage Manager", isOn: store.mgKeyBinding([MGKey.stageMgr]))
+                        PlainToggle("Включить Stage Manager", isOn: store.mgKeyBinding([MGKey.stageMgr]))
                     }
                     if store.strVal(forKey: MGKey.deviceClass) == "iPhone" || mgOverrideGates {
-                        PlainToggle("Enable iPadOS UI", infoType: .warning, infoMessage: MGMsg.ipadOS, isOn: store.mgTrollPadBinding())
+                        PlainToggle("Включить интерфейс iPadOS", infoType: .warning, infoMessage: MGMsg.ipadOS, isOn: store.mgTrollPadBinding())
                     }
                 } header: {
                     HeaderLabel("iPadOS", symbol: "ipad")
@@ -205,30 +205,30 @@ struct GestaltView: View {
                         Button {
                             mgRevert()
                         } label: {
-                            Label("Revert Tweaks", systemImage: "xmark")
+                            Label("Откатить твики", systemImage: "xmark")
                         }
                         
                         Button(role: .destructive) {
-                            Alertinator.shared.alert(title: "Are you sure you'd like to reset MobileGestalt?", body: MGMsg.mgReset, actionLabel: "Confirm", action: {
+                            Alertinator.shared.alert(title: "Точно сбросить MobileGestalt?", body: MGMsg.mgReset, actionLabel: "Подтвердить", action: {
                                 do {
                                     try fm.removeItem(at: MGURL.savedGestaltURL)
                                     try fm.removeItem(at: MGURL.fsGestaltURL)
                                     store.mgCurrentDict = NSMutableDictionary()
-                                    Alertinator.shared.alert(title: "Successfully reset MobileGestalt!", body: MGMsg.mgResetComp, showCancel: false, actionLabel: "Exit App", action: { exitinator() })
+                                    Alertinator.shared.alert(title: "MobileGestalt успешно сброшен!", body: MGMsg.mgResetComp, showCancel: false, actionLabel: "Выйти из приложения", action: { exitinator() })
                                 } catch {
                                     print("(mg) failed to reset mobilegestalt: \(error.localizedDescription)")
-                                    Alertinator.shared.alert(title: "Failed to reset MobileGestalt!", body: AppMsg.opFailed)
+                                    Alertinator.shared.alert(title: "Не удалось сбросить MobileGestalt!", body: AppMsg.opFailed)
                                 }
                             })
                         } label: {
-                            Label("Reset Gestalt", systemImage: "trash")
+                            Label("Сбросить Gestalt", systemImage: "trash")
                         }
                         
                         Divider()
                         
                         if showCustomKeys {
                             NavigationLink(destination: CustomKeyView()) {
-                                Label("Custom Keys", systemImage: "pencil")
+                                Label("Свои ключи", systemImage: "pencil")
                             }
                         }
                         
@@ -236,45 +236,45 @@ struct GestaltView: View {
                         NavigationLink {
                             List {
                                 Section {
-                                    Toggle("Persist after Reboot", isOn: $mgWriteAtomically)
+                                    Toggle("Сохранять после перезагрузки", isOn: $mgWriteAtomically)
                                     if mgWriteAtomically {
-                                        Toggle("Alternate Method", isOn: $mgWriteAltMethod)
+                                        Toggle("Альтернативный метод", isOn: $mgWriteAltMethod)
                                     }
-                                    Button("Reset Saved Gestalt", role: .destructive) {
-                                        Alertinator.shared.alert(title: "Warning!", body: MGMsg.mgResetSavWarn, action: {
+                                    Button("Сбросить сохранённый Gestalt", role: .destructive) {
+                                        Alertinator.shared.alert(title: "Внимание!", body: MGMsg.mgResetSavWarn, action: {
                                             try? fm.removeItem(at: MGURL.savedGestaltURL)
                                             let _ = mgLoadData()
                                         })
                                     }
                                 } header: {
-                                    HeaderLabel("Data", symbol: "loupe")
+                                    HeaderLabel("Данные", symbol: "loupe")
                                 }
                                 
                                 Section {
-                                    Button("Export Current Gestalt") {
+                                    Button("Экспорт текущего Gestalt") {
                                         presentShareSheet(with: MGURL.fsGestaltURL)
                                     }
-                                    Button("Export Original Gestalt") {
+                                    Button("Экспорт оригинального Gestalt") {
                                         presentShareSheet(with: MGURL.savedGestaltURL)
                                     }
                                 }
                                 
                                 Section {
-                                    PlainToggle("Show Hidden Tweaks", infoType: .warning, infoMessage: MGMsg.hidTweakWarn, isOn: $mgOverrideGates)
-                                    Toggle("Show Custom Keys", isOn: $showCustomKeys)
+                                    PlainToggle("Показать скрытые твики", infoType: .warning, infoMessage: MGMsg.hidTweakWarn, isOn: $mgOverrideGates)
+                                    Toggle("Показать свои ключи", isOn: $showCustomKeys)
                                 }
                             }
-                            .navigationTitle("Gestalt Settings")
+                            .navigationTitle("Настройки Gestalt")
                         } label: {
-                            Label("Settings", systemImage: "gear")
+                            Label("Настройки", systemImage: "gear")
                         }
                     } label: {
-                        Label("Menu", systemImage: "ellipsis")
+                        Label("Меню", systemImage: "ellipsis")
                             .labelStyle(.iconOnly)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Apply", role: .adaptiveConfirm) {
+                    Button("Применить", role: .adaptiveConfirm) {
                         if !hasShownSheet {
                             showInfoSheet = true
                         } else {
@@ -286,14 +286,14 @@ struct GestaltView: View {
             .sheet(isPresented: $showInfoSheet) {
                 NavigationStack {
                     VStack {
-                        InfoSheet(title: "Before you begin...") {
-                            InfoSheetCell(title: "Important Warning!", symbol: "exclamationmark.triangle.fill", context: MGMsg.support)
+                        InfoSheet(title: "Прежде чем начать...") {
+                            InfoSheetCell(title: "Важное предупреждение!", symbol: "exclamationmark.triangle.fill", context: MGMsg.support)
                                 .modifier(SectionPlatter())
-                            InfoSheetCell(title: "Apple Intelligence (Classic)", symbol: "apple.intelligence", context: MGMsg.spoofAI)
-                            InfoSheetCell(title: "iPadOS UI", symbol: "ipad", context: MGMsg.ipadOS)
-                            InfoSheetCell(title: "Region Restrictions", symbol: "map", context: MGMsg.region)
+                            InfoSheetCell(title: "Apple Intelligence (классический)", symbol: "apple.intelligence", context: MGMsg.spoofAI)
+                            InfoSheetCell(title: "Интерфейс iPadOS", symbol: "ipad", context: MGMsg.ipadOS)
+                            InfoSheetCell(title: "Региональные ограничения", symbol: "map", context: MGMsg.region)
                         } button: {
-                            Button("Apply") {
+                            Button("Применить") {
                                 showInfoSheet = false
                                 hasShownSheet = true
                                 idiotButtonTimerComplete = false
@@ -312,7 +312,7 @@ struct GestaltView: View {
                     }
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button("Cancel") {
+                            Button("Отмена") {
                                 showInfoSheet = false
                                 idiotButtonTimerComplete = false
                             }
@@ -326,7 +326,7 @@ struct GestaltView: View {
                 if !isWritable {
                     let res = wq.grantAccess(path: MGURL.fsGestaltURL.deletingLastPathComponent().path)
                     if !res.0 {
-                        Alertinator.shared.alert(title: "Failed to get write access to MobileGestalt!", body: "Tweaks will NOT apply. Maybe try restarting the app?")
+                        Alertinator.shared.alert(title: "Не удалось получить доступ на запись к MobileGestalt!", body: "Твики НЕ применятся. Попробуйте перезапустить приложение.")
                     }
                 }
             }
@@ -370,7 +370,7 @@ struct GestaltView: View {
         } catch {
             print("(mg) failed to get mobilegestalt: \(error.localizedDescription)")
             Haptic.shared.play(.heavy)
-            Alertinator.shared.alert(title: "Failed to get MobileGestalt!", body: "Tweaks will not work properly. Please leave this page.", showCancel: false, actionLabel: "Exit", action: { dismiss() })
+            Alertinator.shared.alert(title: "Не удалось получить MobileGestalt!", body: "Твики не будут работать корректно. Пожалуйста, покиньте эту страницу.", showCancel: false, actionLabel: "Выйти", action: { dismiss() })
         }
         
         return [:]
@@ -407,14 +407,14 @@ struct GestaltView: View {
                 if autoRespring || isFromSheet {
                     mgr.shouldRespring = true
                 } else {
-                    Alertinator.shared.alert(title: "Successfully appiled MobileGestalt tweaks!", body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " You'll have to reboot your device if you want to use Apple Intelligence." : ""), actionLabel: "Respring", action: { mgr.shouldRespring = true })
+                    Alertinator.shared.alert(title: "Твики MobileGestalt успешно применены!", body: AppMsg.applied + (store.isEnabled([MGKey.appIntell]) ? " Чтобы пользоваться Apple Intelligence, нужно перезагрузить устройство." : ""), actionLabel: "Респринг", action: { mgr.shouldRespring = true })
                 }
             } else {
                 throw "overwrite failed!"
             }
         } catch {
             print("(mg) failed to apply mobilegestalt: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to apply MobileGestalt!", body: "Error: \(error.localizedDescription)")
+            Alertinator.shared.alert(title: "Не удалось применить MobileGestalt!", body: "Ошибка: \(error.localizedDescription)")
         }
     }
     
@@ -433,13 +433,13 @@ struct GestaltView: View {
                 if let dict = NSMutableDictionary(contentsOf: MGURL.savedGestaltURL) {
                     store.mgCurrentDict = dict
                 }
-                Alertinator.shared.alert(title: "Successfully reverted MobileGestalt tweaks!", body: MGMsg.revertComp)
+                Alertinator.shared.alert(title: "Твики MobileGestalt успешно откачены!", body: MGMsg.revertComp)
             } else {
                 throw "overwrite failed!"
             }
         } catch {
             print("(mg) failed to revert mobilegestalt: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to revert MobileGestalt!", body: AppMsg.opFailed)
+            Alertinator.shared.alert(title: "Не удалось откатить MobileGestalt!", body: AppMsg.opFailed)
         }
     }
 }

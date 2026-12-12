@@ -16,27 +16,27 @@ struct TweaksView: View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink("Custom Wallpapers", destination: PosterBoardView()).disabled(pbContainerHash.isEmpty)
-                    NavigationLink("Dialer Themer", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
+                    NavigationLink("Свои обои", destination: PosterBoardView()).disabled(pbContainerHash.isEmpty)
+                    NavigationLink("Темы набора номера", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
                 } header: {
-                    HeaderLabel("Theming", symbol: "paintbrush")
+                    HeaderLabel("Оформление", symbol: "paintbrush")
                 } footer: {
                     if pbContainerHash.isEmpty || mpContainerHash.isEmpty {
-                        Text("It seems like one or more tweaks is not avaliable. Go to Settings to fix this.")
+                        Text("Похоже, один или несколько твиков недоступны. Зайдите в Настройки, чтобы это исправить.")
                     }
                 }
                 
                 Section {
                     if raveSupported() || AppInfo.isDebug {
                         NavigationLink("MobileGestalt", destination: GestaltView())
-                        NavigationLink("Config Tweaks", destination: ConfigView())
+                        NavigationLink("Конфигурации", destination: ConfigView())
                     }
-                    NavigationLink("File Operations", destination: OperationsView())
+                    NavigationLink("Операции с файлами", destination: OperationsView())
                 } header: {
-                    HeaderLabel("System", symbol: "gear")
+                    HeaderLabel("Система", symbol: "gear")
                 }
             }
-            .navigationTitle("Tweaks")
+            .navigationTitle("Твики")
         }
     }
 }

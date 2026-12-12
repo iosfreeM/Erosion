@@ -13,9 +13,9 @@ enum CNURL {
 }
 
 enum CNMsg {
-    static var supWarning = "If your device is already MDM-configured, do NOT use this tweak! Additionally, you may see a setup screen after respringing. Use at your own risk."
-    static var resetInfo = "Your footnote will be removed and your device will be unsupervised."
-    static var applied = "If no changes appear immediately, then it is recommended to respring."
+    static var supWarning = "Если ваше устройство уже настроено через MDM, НЕ используйте этот твик! Кроме того, после респринга может появиться экран настройки. Используйте на свой страх и риск."
+    static var resetInfo = "Ваша сноска будет удалена, а устройство перестанет быть контролируемым."
+    static var applied = "Если изменения не появились сразу, рекомендуется сделать респринг."
 }
 
 struct ConfigView: View {
@@ -72,37 +72,37 @@ struct ConfigView: View {
                         }
                     )
                     
-                    TextField("Custom Footnote", text: $footnoteText)
+                    TextField("Своя сноска", text: $footnoteText)
                 }
                 
                 Section {
-                    PlainToggle("Enable Supervision", infoType: .warning, infoTitle: "Supervision Warning!", infoMessage: CNMsg.supWarning, isOn: $supervised)
+                    PlainToggle("Включить контроль (Supervision)", infoType: .warning, infoTitle: "Предупреждение о Supervision!", infoMessage: CNMsg.supWarning, isOn: $supervised)
                     if supervised {
-                        TextField("Organization Name", text: $orgName)
+                        TextField("Название организации", text: $orgName)
                     }
                 } header: {
-                    HeaderLabel("Supervision", symbol: "eye")
+                    HeaderLabel("Контроль устройства", symbol: "eye")
                 }
             }
-            .navigationTitle("Configurations")
+            .navigationTitle("Конфигурации")
             .toolbar {
                 // Skadz 2026-12-11: come and unfuck this if you wish lung, or just put it back idk.. i just never liked how it was a vague single icon back arrow in the toolbar always, maybe it could be red or something with a trashcan or x idk.. go get em
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
-                            Alertinator.shared.alert(title: "Are you sure you'd like to reset your tweaks?", body: CNMsg.resetInfo, actionLabel: "Confirm", action: {
+                            Alertinator.shared.alert(title: "Точно сбросить твики?", body: CNMsg.resetInfo, actionLabel: "Подтвердить", action: {
                                 reset()
                             })
                         } label: {
-                            Label("Reset Tweaks", systemImage: "gobackward")
+                            Label("Сбросить твики", systemImage: "gobackward")
                         }
                     } label: {
-                        Label("Menu", systemImage: "ellipsis")
+                        Label("Меню", systemImage: "ellipsis")
                             .labelStyle(.iconOnly)
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Apply", role: .adaptiveConfirm) {
+                    Button("Применить", role: .adaptiveConfirm) {
                         apply()
                     }
                 }
@@ -117,7 +117,7 @@ struct ConfigView: View {
         if !fm.isWritableFile(atPath: CNURL.sharedDevConfig.path) {
             let res = wq.grantAccess(path: FSURL.configProfiles.path)
             if !res.0 {
-                Alertinator.shared.alert(title: "Failed to get write access!", body: AppMsg.opFailed)
+                Alertinator.shared.alert(title: "Не удалось получить доступ на запись!", body: AppMsg.opFailed)
                 return
             }
         }
@@ -128,7 +128,7 @@ struct ConfigView: View {
                 try data.write(to: CNURL.sharedDevConfig)
             } catch {
                 print("(cn) failed to create footnote file: \(error.localizedDescription)")
-                Alertinator.shared.alert(title: "Failed to create footnote file!", body: AppMsg.opFailed)
+                Alertinator.shared.alert(title: "Не удалось создать файл сноски!", body: AppMsg.opFailed)
             }
         }
         loadData()
@@ -160,11 +160,11 @@ struct ConfigView: View {
             if autoRespring {
                 mgr.shouldRespring = true
             } else {
-                Alertinator.shared.alert(title: "Successfully appiled config tweaks!", body: CNMsg.applied)
+                Alertinator.shared.alert(title: "Конфигурации успешно применены!", body: CNMsg.applied)
             }
         } catch {
             print("(cn) failed to write config files: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to apply tweaks!", body: AppMsg.opFailed)
+            Alertinator.shared.alert(title: "Не удалось применить твики!", body: AppMsg.opFailed)
         }
     }
     
@@ -179,10 +179,10 @@ struct ConfigView: View {
             Haptic.shared.play(.soft)
             loadData()
             footnoteText = ""
-            Alertinator.shared.alert(title: "Successfully reset config tweaks!", body: AppMsg.applied, actionLabel: "Respring", action: { mgr.shouldRespring = true })
+            Alertinator.shared.alert(title: "Конфигурации успешно сброшены!", body: AppMsg.applied, actionLabel: "Респринг", action: { mgr.shouldRespring = true })
         } catch {
             print("(cn) failed to reset config files: \(error.localizedDescription)")
-            Alertinator.shared.alert(title: "Failed to reset tweaks!", body: AppMsg.opFailed)
+            Alertinator.shared.alert(title: "Не удалось сбросить твики!", body: AppMsg.opFailed)
         }
     }
 }
