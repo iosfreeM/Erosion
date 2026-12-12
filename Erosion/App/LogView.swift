@@ -25,7 +25,7 @@ struct LogView: View {
                         Haptic.shared.play(.soft)
                         UIPasteboard.general.string = mgr.logOutput
                     } label: {
-                        Label("Copy Output", systemImage: "doc.on.doc")
+                        Label("Скопировать вывод", systemImage: "doc.on.doc")
                     }
                     
                     Button {
@@ -45,7 +45,7 @@ struct LogView: View {
                             print("(fm) failed to export logs: \(error.localizedDescription)")
                         }
                     } label: {
-                        Label("Export Logs", systemImage: "square.and.arrow.up")
+                        Label("Экспорт журнала", systemImage: "square.and.arrow.up")
                     }
                 }
             }

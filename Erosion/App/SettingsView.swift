@@ -24,11 +24,11 @@ struct SettingsView: View {
     @State private var leakedPaths = [String]()
     
     private let inodeOptions: [InodeOption] = [
-        InodeOption(label: "Low", value: 100000),
-        InodeOption(label: "Medium", value: 2500000),
-        InodeOption(label: "High", value: 5000000),
-        InodeOption(label: "Default", value: 7500000),
-        InodeOption(label: "Extreme", value: 10000000)
+        InodeOption(label: "Низкий", value: 100000),
+        InodeOption(label: "Средний", value: 2500000),
+        InodeOption(label: "Высокий", value: 5000000),
+        InodeOption(label: "По умолчанию", value: 7500000),
+        InodeOption(label: "Экстремальный", value: 10000000)
     ]
     
     @State private var inode: Int = 100000
@@ -39,7 +39,7 @@ struct SettingsView: View {
                 Section {
                     TextField("PosterBoard", text: $mgr.pbContainerHash)
                         .disabled(mgr.isFetching)
-                    TextField("Phone", text: $mgr.mpContainerHash)
+                    TextField("Телефон", text: $mgr.mpContainerHash)
                         .disabled(mgr.isFetching)
                     HStack {
                         Button {
@@ -53,14 +53,14 @@ struct SettingsView: View {
                                 if mgr.isFetching {
                                     ProgressView().offset(y: -0.5)
                                 }
-                                Text(mgr.isFetching ? "Fetching..." : "Fetch")
+                                Text(mgr.isFetching ? "Загрузка..." : "Получить")
                             }
                         }
                         .disabled(mgr.isFetching)
                         .buttonStyle(.plain)
                         .foregroundStyle(mgr.isFetching ? .secondary : Color.accentColor)
                         Spacer()
-                        Picker("Max Inode", selection: $inode) {
+                        Picker("Макс. inode", selection: $inode) {
                             ForEach(inodeOptions) { option in
                                 Text(option.label).tag(option.value)
                             }
@@ -70,18 +70,18 @@ struct SettingsView: View {
                         .padding(.vertical, -6)
                     }
                 } header: {
-                    HeaderLabel("Container Hashes", symbol: "shippingbox")
+                    HeaderLabel("Хэши контейнеров", symbol: "shippingbox")
                 } footer: {
-                    Text("If hashes do not appear, it may help to adjust the fetching intensity. Higher options will take longer.")
+                    Text("Если хэши не появляются, попробуйте изменить интенсивность поиска. Чем она выше, тем дольше идёт поиск.")
                 }
                 
                 Section {
-                    Toggle("Automatic Update Checker", isOn: $autoUpdateChecker)
-                    Toggle("Auto-Respring", isOn: $autoRespring)
+                    Toggle("Автопроверка обновлений", isOn: $autoUpdateChecker)
+                    Toggle("Авто-респринг", isOn: $autoRespring)
                 } header: {
-                    HeaderLabel("App Settings", symbol: "gearshape")
+                    HeaderLabel("Настройки приложения", symbol: "gearshape")
                 } footer: {
-                    Text("Automatically resprings your device after applying a tweak.")
+                    Text("Автоматически делает респринг после применения твика.")
                 }
                 
                 if let update = updateChecker.availableUpdate {
@@ -90,7 +90,7 @@ struct SettingsView: View {
                 
                 Section {
                     AppInfoCell(build: build)
-                    NavigationLink("Acknowledgements", destination: AcknowledgementsView())
+                    NavigationLink("Благодарности", destination: AcknowledgementsView())
                     Button(UpdateChecker.shared.status.buttonText) {
                         Task(priority: .userInitiated) {
                             await UpdateChecker.shared.getLatestUpdate(force: true)
@@ -98,30 +98,30 @@ struct SettingsView: View {
                     }
                     .disabled(UpdateChecker.shared.status == .failed || UpdateChecker.shared.status == .upToDate)
                 } header: {
-                    HeaderLabel("About", symbol: "info.circle")
+                    HeaderLabel("О приложении", symbol: "info.circle")
                 } footer: {
-                    Text("Made with love by the [jailbreak.party](https://jailbreak.party) team.\nJoin our [Discord!](https://jailbreak.party/discord)")
+                    Text("Сделано с любовью командой [jailbreak.party](https://jailbreak.party).\nЗаходи в наш [Discord!](https://jailbreak.party/discord)")
                 }
                 
                 Section {
-                    LinkCreditCell(image: Image("lunginspector"), name: "lunginspector", description: "Primary developer, tweaks, UI, and file browser.", url: "https://github.com/lunginspector")
-                    LinkCreditCell(image: Image("skadz108"), name: "Skadz", description: "Project maintainer and developer, various fixes and backend work.", url: "https://github.com/skadz108")
-                    LinkCreditCell(image: Image("forcequit"), name: "forcequit", description: "worse_query sandbox escape and container enumeration strategy.", url: "https://github.com/forcequitOS")
-                    LinkCreditCell(image: Image("0xjohnny"), name: "0xjohnny", description: "worse_query sandbox escape.", url: "https://github.com/0xjohnnydev")
-                    LinkCreditCell(image: Image("rooootdev"), name: "rooootdev", description: "Various backend components.", url: "https://github.com/rooootdev")
-                    LinkCreditCell(image: Image("neonmodder123"), name: "neonmodder123", description: "Developed WebView respring method.", url: "https://github.com/neonmodder123")
+                    LinkCreditCell(image: Image("lunginspector"), name: "lunginspector", description: "Главный разработчик, твики и интерфейс.", url: "https://github.com/lunginspector")
+                    LinkCreditCell(image: Image("skadz108"), name: "Skadz", description: "Мейнтейнер и разработчик проекта, исправления и работа над бэкендом.", url: "https://github.com/skadz108")
+                    LinkCreditCell(image: Image("forcequit"), name: "forcequit", description: "Побег из песочницы worse_query и метод перебора контейнеров.", url: "https://github.com/forcequitOS")
+                    LinkCreditCell(image: Image("0xjohnny"), name: "0xjohnny", description: "Побег из песочницы worse_query.", url: "https://github.com/0xjohnnydev")
+                    LinkCreditCell(image: Image("rooootdev"), name: "rooootdev", description: "Различные компоненты бэкенда.", url: "https://github.com/rooootdev")
+                    LinkCreditCell(image: Image("neonmodder123"), name: "neonmodder123", description: "Разработал метод респринга через WebView.", url: "https://github.com/neonmodder123")
                 } header: {
-                    HeaderLabel("Credits", symbol: "star")
+                    HeaderLabel("Авторы", symbol: "star")
                 }
             }
-            .navigationTitle("Settings")
+            .navigationTitle("Настройки")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         dismiss()
                     } label: {
-                        ToolbarLabel("Close", symbol: "xmark")
+                        ToolbarLabel("Закрыть", symbol: "xmark")
                     }
                 }
             }
@@ -139,7 +139,7 @@ struct AcknowledgementsView: View {
                 AckDetailView(label: "PrivateKits", fileName: "PrivateKits_LICENSE")
             }
         }
-        .navigationTitle("Acknowledgements")
+        .navigationTitle("Благодарности")
         .navigationBarTitleDisplayMode(.inline)
         .adaptiveListMargin()
     }
