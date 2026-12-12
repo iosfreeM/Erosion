@@ -60,11 +60,11 @@ enum KPSize: Int, CaseIterable {
     
     var label: String {
         switch self {
-        case .defSize: return "Default"
-        case .small: return "Small"
-        case .medium: return "Medium"
-        case .large: return "Large"
-        case .custom: return "Custom"
+        case .defSize: return "По умолчанию"
+        case .small: return "Маленький"
+        case .medium: return "Средний"
+        case .large: return "Большой"
+        case .custom: return "Свой"
         }
     }
 }
@@ -86,8 +86,8 @@ let emptyKeypadArray = [
 ]
 
 enum KPMsg {
-    static let resetWarn = "You'll lose both what you're currently editing and what you've already set inside of the Phone app."
-    static let applyComp = "For changes to take effect, open the Phone app and change the appearance until your custom keys show up. You can also restart your device. Do NOT force kill the Phone app!"
+    static let resetWarn = "Вы потеряете и то, что сейчас редактируете, и то, что уже задано в приложении «Телефон»."
+    static let applyComp = "Чтобы изменения вступили в силу, откройте приложение «Телефон» и меняйте оформление, пока не появятся ваши клавиши. Можно также перезагрузить устройство. НЕ закрывайте «Телефон» принудительно!"
 }
 
 let kp = KeypadManager()

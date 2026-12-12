@@ -16,23 +16,23 @@ enum MGURL {
 
 enum MGMsg {
     // warnings
-    static let region = "Enabling this tweak may break regional laws! You could face legal action from your local jurisdiction. Use at your own risk."
-    static let ipadOS = "If you're using an alphanumeric passcode, do not use this tweak at all. Do not turn off \"Show Dock In Stage Manager\" or your device will get softbricked. When this tweak is enabled, expect general instability, unusable apps, and broken device features."
-    static let support = "Do not ask us for support if a tweak does not work properly. Many of these tweaks are dependent on your device or Apple's servers cooperating. Use all of these tweaks at your own risk."
-    static let mgReset = "Resetting MobileGestalt involves deleting the original cache. This'll help you remove tweaks that aren't reverting, but there is a rare chance that your device will get softbricked."
+    static let region = "Включение этого твика может нарушать местные законы! Вам могут грозить юридические последствия в вашей юрисдикции. Используйте на свой страх и риск."
+    static let ipadOS = "Если у вас буквенно-цифровой пароль, вообще не используйте этот твик. Не отключайте «Показывать Dock в Stage Manager», иначе устройство уйдёт в софтбрик. При включённом твике ожидайте общую нестабильность, неработающие приложения и сломанные функции устройства."
+    static let support = "Не обращайтесь к нам за поддержкой, если твик работает неправильно. Многие твики зависят от вашего устройства или серверов Apple. Используйте все твики на свой страх и риск."
+    static let mgReset = "Сброс MobileGestalt удаляет оригинальный кэш. Это поможет убрать твики, которые не откатываются, но есть небольшой шанс, что устройство уйдёт в софтбрик."
     
     // info
-    static let intInstall = "This will enable some internal features that were meant for Apple Internal use but were left in production iOS. This tweak may break some device functionality, including installing system apps from the App Store."
-    static let intStorage = "This enables internal storage info in the Settings app. This tweak may cause issues, especially on iPadOS."
-    static let spoofUseless = "Spoofing your device model may break Face ID as well as other features. This tweak won't be of any value to you as your device already supports Apple Intelligence."
-    static let spoofAI = "This tweak does not enable the new Siri AI features. To download AI models, you'll need to spoof your device. Spoofing your device model may break Face ID as well as other features. If you unspoof, do not go back into the Siri section inside of Settings."
-    static let subtype = "Only change your subtype if you'd like to move the Dynamic Island down to a lower position. Enable the Dynamic Island using the toggle further down this page!"
-    static let mgResetComp = "To complete the reset, you'll need to reboot your iPhone. Please do this now."
-    static let revertComp = "It's recommended that you reboot so that all tweaks can revert."
+    static let intInstall = "Включает внутренние функции, предназначенные для сотрудников Apple, но оставшиеся в обычной iOS. Этот твик может нарушить часть функций устройства, в том числе установку системных приложений из App Store."
+    static let intStorage = "Включает внутреннюю информацию о хранилище в приложении «Настройки». Твик может вызывать проблемы, особенно на iPadOS."
+    static let spoofUseless = "Подмена модели устройства может сломать Face ID и другие функции. Этот твик вам не нужен, так как ваше устройство уже поддерживает Apple Intelligence."
+    static let spoofAI = "Этот твик не включает новые функции Siri с ИИ. Чтобы скачать модели ИИ, нужно подменить модель устройства. Подмена может сломать Face ID и другие функции. Если вы уберёте подмену, не заходите в раздел Siri в настройках."
+    static let subtype = "Меняйте подтип, только если хотите опустить Dynamic Island ниже. Включите Dynamic Island переключателем ниже на этой странице!"
+    static let mgResetComp = "Чтобы завершить сброс, нужно перезагрузить iPhone. Пожалуйста, сделайте это сейчас."
+    static let revertComp = "Рекомендуется перезагрузить устройство, чтобы все твики откатились."
 
     // settings
-    static let mgResetSavWarn = "Before you save MobileGestalt, remove all tweaks so that they don't get re-applied if you ever want to reset your actual gestalt again."
-    static let hidTweakWarn = "By showing tweaks that are intentionally hidden on your specific device configuration, you may be able to enable features that could break your device or lead to data loss!"
+    static let mgResetSavWarn = "Перед сохранением MobileGestalt уберите все твики, чтобы они не применились повторно, если вы захотите снова сбросить настоящий gestalt."
+    static let hidTweakWarn = "Показывая твики, намеренно скрытые для вашей конфигурации устройства, вы можете включить функции, которые способны сломать устройство или привести к потере данных!"
 }
 
 enum MGKey {
@@ -160,7 +160,7 @@ final class GestaltStore: ObservableObject {
             set: { enabled in
                 self.objectWillChange.send()
                 if enabled {
-                    Alertinator.shared.alert(title: "Warning!", body: MGMsg.region)
+                    Alertinator.shared.alert(title: "Внимание!", body: MGMsg.region)
                     self.cacheExtra[MGKey.regionCode] = "LL"
                     self.cacheExtra[MGKey.regionSysconfig] = "LL/A"
                 } else {
