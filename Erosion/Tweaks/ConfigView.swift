@@ -26,7 +26,7 @@ struct ConfigView: View {
     @State private var footnoteText = ""
     @State private var supervised = false
     @State private var orgName = ""
-    
+
     var body: some View {
         NavigationStack {
             List {
@@ -50,7 +50,7 @@ struct ConfigView: View {
                             }
                             .padding(.horizontal, 35)
                         }
-                        
+
                         VStack {
                             Text(footnoteText)
                                 .font(.system(size: 9))
@@ -71,10 +71,10 @@ struct ConfigView: View {
                                 .offset(y: 10)
                         }
                     )
-                    
+
                     TextField("Своя сноска", text: $footnoteText)
                 }
-                
+
                 Section {
                     PlainToggle("Включить контроль (Supervision)", infoType: .warning, infoTitle: "Предупреждение о Supervision!", infoMessage: CNMsg.supWarning, isOn: $supervised)
                     if supervised {
@@ -112,7 +112,7 @@ struct ConfigView: View {
             }
         }
     }
-    
+
     private func doSetup() {
         if !fm.isWritableFile(atPath: CNURL.sharedDevConfig.path) {
             let res = wq.grantAccess(path: FSURL.configProfiles.path)
@@ -133,7 +133,7 @@ struct ConfigView: View {
         }
         loadData()
     }
-    
+
     private func loadData() {
         if let ftDict = NSMutableDictionary(contentsOf: CNURL.sharedDevConfig) {
             ftCurrentDict = ftDict
@@ -145,7 +145,7 @@ struct ConfigView: View {
             orgName = ccDict["OrganizationName"] as? String ?? ""
         }
     }
-    
+
     private func apply() {
         let ftDict = ["LockScreenFootnote" : footnoteText]
         ccCurrentDict["IsSupervised"] = supervised
@@ -167,7 +167,7 @@ struct ConfigView: View {
             Alertinator.shared.alert(title: "Не удалось применить твики!", body: AppMsg.opFailed)
         }
     }
-    
+
     private func reset() {
         ccCurrentDict["IsSupervised"] = false
         ccCurrentDict.removeObject(forKey: "OrganizationName")
@@ -190,12 +190,8 @@ struct ConfigView: View {
 // MARK: ui
 struct QuickActionBackground: ViewModifier {
     func body(content: Content) -> some View {
-        if #available(iOS 19.0, *) {
-            content
-                .glassEffect(.clear.interactive(), in: .circle)
-        } else {
-            content
-                .background(.ultraThinMaterial, in: .circle)
-        }
+        content
+            .background(.ultraThinMaterial, in: .circle)
+
     }
 }

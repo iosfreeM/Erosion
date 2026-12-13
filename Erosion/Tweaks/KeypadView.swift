@@ -131,7 +131,6 @@ struct KeypadView: View {
                         .labelStyle(.iconOnly)
                 }
             }
-            ToolbarSpacer(placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Импорт") {
                     showFileImporter = true
@@ -167,8 +166,7 @@ struct KeypadView: View {
                         .frame(width: CGFloat(Float(img.size.width)/denoVal), height: CGFloat(Float(img.size.height)/denoVal))
                         .background {
                             Circle()
-                                .fill(Color.clear)
-                                .glassEffect(.clear, in: .circle)
+                                .fill(.ultraThinMaterial)
                                 .frame(width: 78, height: 78)
                         }
                 } else {
@@ -177,7 +175,7 @@ struct KeypadView: View {
                         .frame(width: 78, height: 78)
                         .foregroundStyle(Color(.label))
                         .fontWeight(.medium)
-                        .glassEffect(.clear.interactive(), in: .circle)
+                        .background(.ultraThinMaterial, in: .circle)
                 }
             }
             .frame(width: 80, height: 80)
@@ -237,6 +235,6 @@ struct KeypadButtonStyle: ButtonStyle {
             .frame(width: 75, height: 75)
             .foregroundStyle(Color(.label))
             .fontWeight(.medium)
-            .glassEffect(.clear.tint(isConfirm ? Color.accentColor : Color.clear).interactive(), in: .circle)
+            .background(isConfirm ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(Material.ultraThinMaterial), in: .circle)
     }
 }
