@@ -60,9 +60,14 @@ struct SettingsView: View {
                         .buttonStyle(.plain)
                         .foregroundStyle(mgr.isFetching ? .secondary : Color.accentColor)
                         Spacer()
-                        LegacyPicker(title: "Макс. inode", showsTitle: false, selection: $inode, options: inodeOptions.map { LegacyPickerOption(label: $0.label, value: $0.value) })
-                            .disabled(mgr.isFetching)
-                            .fixedSize()
+                        Picker("Макс. inode", selection: $inode) {
+                            ForEach(inodeOptions) { option in
+                                Text(option.label).tag(option.value)
+                            }
+                        }
+                        .disabled(mgr.isFetching)
+                        .labelsHidden()
+                        .padding(.vertical, -6)
                     }
                 } header: {
                     HeaderLabel("Хэши контейнеров", symbol: "shippingbox")

@@ -9,7 +9,6 @@ import SwiftUI
 
 struct LogView: View {
     @StateObject private var mgr = ErosionManager.shared
-    @State private var showActions = false
     
     var body: some View {
         GeometryReader { geometry in
@@ -21,11 +20,7 @@ struct LogView: View {
                     Spacer()
                         .id(0)
                 }
-                .onLongPressGesture {
-                    Haptic.shared.play(.soft)
-                    showActions = true
-                }
-                .confirmationDialog("", isPresented: $showActions, titleVisibility: .hidden) {
+                .contextMenu {
                     Button {
                         Haptic.shared.play(.soft)
                         UIPasteboard.general.string = mgr.logOutput
