@@ -84,6 +84,21 @@ struct SettingsView: View {
                     Text("Автоматически делает респринг после применения твика.")
                 }
                 
+                Section {
+                    NavigationLink("Журнал") {
+                        List {
+                            Section {
+                                LogView()
+                                    .modifier(TerminalPlatter())
+                            }
+                        }
+                        .navigationTitle("Журнал")
+                        .navigationBarTitleDisplayMode(.inline)
+                    }
+                } header: {
+                    HeaderLabel("Диагностика", symbol: "apple.terminal")
+                }
+                
                 if let update = updateChecker.availableUpdate {
                     UpdateAvailableSection(update: update)
                 }
