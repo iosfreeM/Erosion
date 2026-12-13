@@ -8,7 +8,7 @@
 import SwiftUI
 
 var terminalRad: CGFloat {
-    if #available(iOS 19.0, *) { return 22 } else { return 14 }
+    return 14
 }
 
 struct TerminalPlatter: ViewModifier {

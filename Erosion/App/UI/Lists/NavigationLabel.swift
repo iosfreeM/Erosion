@@ -40,7 +40,7 @@ struct NavigationLabel: View {
 }
 
 var chevronSpacing: CGFloat {
-    if #available(iOS 19.0, *) { return 1 } else { return 0 }
+    return 0
 }
 
 struct Chevron: View {
