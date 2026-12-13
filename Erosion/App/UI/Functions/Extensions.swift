@@ -47,11 +47,6 @@ extension ButtonRole {
     }
 }
 
-// yuck
-func isSolariumUI() -> Bool {
-    return false
-}
-
 // LSApplicationSuprise!!! Yayyyyy!!!!!
 func openApp(withBID bid: String) {
     LSApplicationWorkspace().openApplication(withBundleID: bid)
