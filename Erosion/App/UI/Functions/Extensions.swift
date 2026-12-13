@@ -43,18 +43,12 @@ extension String: @retroactive Error {}
 // ButtonRole++
 extension ButtonRole {
     static var adaptiveConfirm: ButtonRole? {
-        if #available(iOS 19.0, *) {
-            return .confirm
-        }
         return nil
     }
 }
 
 // yuck
 func isSolariumUI() -> Bool {
-    if #available(iOS 19.0, *) {
-        return true
-    }
     return false
 }
 
@@ -66,10 +60,7 @@ func openApp(withBID bid: String) {
 
 // MARK: user interface
 extension View {
-    @ViewBuilder
     func adaptiveListMargin() -> some View {
-        if #available(iOS 26.0, *) {
-            self.contentMargins(.top, 1)
-        }
+        self
     }
 }
