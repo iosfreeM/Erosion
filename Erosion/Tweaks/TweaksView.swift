@@ -16,13 +16,12 @@ struct TweaksView: View {
         NavigationStack {
             List {
                 Section {
-                    NavigationLink("Свои обои", destination: PosterBoardView()).disabled(pbContainerHash.isEmpty)
                     NavigationLink("Темы набора номера", destination: KeypadView()).disabled(mpContainerHash.isEmpty)
                 } header: {
                     HeaderLabel("Оформление", symbol: "paintbrush")
                 } footer: {
-                    if pbContainerHash.isEmpty || mpContainerHash.isEmpty {
-                        Text("Похоже, один или несколько твиков недоступны. Зайдите в Настройки, чтобы это исправить.")
+                    if mpContainerHash.isEmpty {
+                        Text("Похоже, этот твик недоступен. Зайдите в Настройки, чтобы это исправить.")
                     }
                 }
                 

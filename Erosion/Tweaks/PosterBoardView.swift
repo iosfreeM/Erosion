@@ -23,191 +23,96 @@ enum PBMsg {
 
 struct PosterBoardView: View {
     @AppStorage("pbContainerHash") private var pbContainerHash = ""
-    private var pbContainerPath = {
-        if let pbContainerHash = UserDefaults.standard.value(forKey: "pbContainerHash") as? String {
-            return "/var/mobile/Containers/Data/Application/\(pbContainerHash)"
-        }
-        return ""
-    }()
+    private var pbContainerPath: String {
+        "/var/mobile/Containers/Data/Application/\(pbContainerHash)"
+    }
     @AppStorage("tendiesArray") private var tendiesArray: [TendiesObject] = []
     @AppStorage("hasShownFirstRunMsg") private var hasShownFirstRunMsg = false
     
     @State private var showImporter = false
     let columns = Array(repeating: GridItem(.flexible()), count: device.userInterfaceIdiom == .pad ? 4 : 2)
     
+    @EnvironmentObject private var mgr: ErosionManager
+    
+    private var versionLabel: String {
+        let kind = AppInfo.isDebug ? "Debug" : "Релиз"
+        return "Версия \(AppInfo.appVersion) (\(kind))"
+    }
+    
+    private var selectedTendies: [TendiesObject] { tendiesArray.filter { $0.isOn } }
+    
     var body: some View {
-        Group {
-            ScrollView {
-                if tendiesArray.isEmpty {
-                    Button {
-                        showImporter = true
-                    } label: {
-                        VStack(alignment: .leading) {
-                            CompactAlert(title: "Нет импортированных tendies!", symbol: "exclamationmark.triangle.fill", text: PBMsg.noTendies)
-                                .padding(.horizontal, 15)
-                        }
-                        .frame(alignment: .leading)
-                        .multilineTextAlignment(.leading)
-                    }
-                }
-                LazyVGrid(columns: columns) {
-                    ForEach($tendiesArray) { $tendies in
-                        Button {
-                            if !tendies.isOn && tendiesArray.filter({ $0.isOn }).flatMap({ $0.descrNames }).count > 15 {
-                                Alertinator.shared.alert(title: "Достигнут лимит обоев!", body: PBMsg.tooManyTendies)
-                            } else {
-                                tendies.isOn.toggle()
-                            }
-                        } label: {
-                            VStack(spacing: 8) {
-                                Image(systemName: tendies.targetDescr == .photos ? "play.rectangle" : "photo")
-                                    .imageScale(.large)
-                                    .foregroundStyle(Color.accentColor)
-                                VStack {
-                                    Text(tendies.name)
-                                        .lineLimit(1)
-                                        .fontWeight(.medium)
-                                    Text("Обоев: \(tendies.descrNames.count)")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding()
-                            .padding(.vertical, 10)
-                            .background {
-                                if tendies.targetDescr == .mercury {
-                                    VStack {
-                                        Text("M")
-                                            .font(.footnote)
-                                            .padding(6)
-                                            .background(Color.accentColor)
-                                            .clipShape(.circle)
-                                        Spacer()
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .trailing)
-                                    .frame(maxHeight: .infinity)
-                                    .padding(12)
-                                }
-                            }
-                            .background {
-                                RoundedRectangle(cornerRadius: 26)
-                                    .fill(Color(.secondarySystemBackground))
-                                    .overlay {
-                                        if tendies.isOn {
-                                            RoundedRectangle(cornerRadius: 26)
-                                                .fill(Color.clear)
-                                                .strokeBorder(lineWidth: 2)
-                                                .foregroundStyle(Color.accentColor)
-                                        }
-                                    }
-                            }
-                            .contextMenu {
-                                Button {
-                                    let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
-                                    fsHandlers.openInFilesApp(url)
-                                } label: {
-                                    Label("Показать папку с данными", systemImage: "folder")
-                                }
-                                
-                                Button(role: .destructive) {
-                                    withAnimation {
-                                        let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
-                                        try? fm.removeItem(at: url)
-                                        tendiesArray.removeAll { $0.id == tendies.id }
-                                    }
-                                } label: {
-                                    Label("Удалить", systemImage: "trash")
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 15)
-                .foregroundStyle(Color(.label))
-            }
-        }
-        .navigationTitle("Обои")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            DispatchQueue.global(qos: .userInitiated).async {
-                doSetupStuff()
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            VStack {
+        List {
+            Section {
                 Button {
                     showImporter = true
                 } label: {
-                    ButtonLabel("Импорт .tendies", symbol: "arrow.down.doc")
+                    ButtonLabel("Выбрать Tendies", symbol: "doc.fill")
+                }
+                .buttonStyle(RectangleButtonStyle())
+                .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
+            } header: {
+                HeaderLabel(versionLabel, symbol: "info.circle.fill")
+            }
+            
+            if tendiesArray.isEmpty {
+                Section {
+                    CompactAlert(title: "Нет импортированных tendies!", symbol: "exclamationmark.triangle.fill", text: PBMsg.noTendies)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                }
+            } else {
+                Section {
+                    LazyVGrid(columns: columns) {
+                        ForEach($tendiesArray) { $tendies in
+                            tendiesTile($tendies)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                    .foregroundStyle(Color(.label))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } header: {
+                    HeaderLabel("Обои", symbol: "photo.on.rectangle")
                 }
             }
-            .buttonStyle(ActionButtonStyle())
-            .frame(maxWidth: .infinity)
-            .padding(device.userInterfaceIdiom == .pad ? 0 : 15)
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
+            
+            Section {
+                if pbContainerHash.isEmpty {
+                    Text("Получите хэш контейнера в настройках")
+                } else {
+                    Button("Применить выбранные") {
+                        applyTapped()
+                    }
+                    .disabled(selectedTendies.isEmpty || !fm.fileExists(atPath: AppURL.pb.path))
+                    Button("Очистить импорт") {
                         for object in tendiesArray {
                             let url = AppURL.pbFolders.appendingPathComponent(object.folderName)
                             try? fm.removeItem(at: url)
                         }
                         tendiesArray.removeAll()
-                    } label: {
-                        Label("Очистить импорт", systemImage: "xmark")
                     }
-                    Button(role: .destructive) {
+                    .disabled(tendiesArray.isEmpty)
+                    Button("Сбросить обои", role: .destructive) {
                         let _ = resetWallpapers(for: PBPath.wpKit)
                         let _ = resetWallpapers(for: PBPath.mercury)
                         let _ = resetWallpapers(for: PBPath.photos)
-                    } label: {
-                        Label("Сбросить обои", systemImage: "trash")
                     }
-                    Divider()
-                    Button {
+                    Button("Открыть PosterBoard") {
                         openApp(withBID: SysBID.poster)
-                    } label: {
-                        Label("Открыть PosterBoard", systemImage: "arrow.up.right.square")
                     }
-                } label: {
-                    Image(systemName: "ellipsis")
                 }
+                Button("Респринг") {
+                    mgr.shouldRespring = true
+                }
+            } header: {
+                HeaderLabel("Действия", symbol: "hammer")
             }
-            
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Применить", role: .adaptiveConfirm) {
-                    if !hasShownFirstRunMsg {
-                        Alertinator.shared.alert(title: "Прежде чем начать...", body: PBMsg.applyInfo, actionLabel: "Продолжить", action: {
-                            hasShownFirstRunMsg = true
-                            proceed()
-                        })
-                    } else if tendiesArray.filter({ $0.isOn }).flatMap({ $0.descrNames }).count > 5 {
-                        Alertinator.shared.alert(title: "Прежде чем начать...", body: PBMsg.limitWarning, actionLabel: "Подтвердить", action: {
-                            proceed()
-                        })
-                    } else {
-                        proceed()
-                    }
-                    
-                    @MainActor
-                    func proceed() {
-                        let res = applyObjects(tendiesArray.filter { $0.isOn })
-                        if !res.0 {
-                            if res.1.contains("an item with the same name already exists") {
-                                Alertinator.shared.alert(title: "Не удалось применить обои!", body: "Некоторые из выбранных обоев уже добавлены.")
-                            } else {
-                                Alertinator.shared.alert(title: "Не удалось применить обои!", body: PBMsg.corruption)
-                            }
-                        } else {
-                            Haptic.shared.play(.soft)
-                            Alertinator.shared.alert(title: "Перезапустите PosterBoard, чтобы завершить применение!", body: PBMsg.finishApply, showCancel: false, actionLabel: "Продолжить", action: { openApp(withBID: SysBID.poster) })
-                        }
-                    }
-                }
-                .disabled(tendiesArray.filter({ $0.isOn }).isEmpty)
-                .disabled(!fm.fileExists(atPath: AppURL.pb.path))
+        }
+        .listStyle(.insetGrouped)
+        .onAppear {
+            DispatchQueue.global(qos: .userInitiated).async {
+                doSetupStuff()
             }
         }
         .fileImporter(isPresented: $showImporter, allowedContentTypes: [.item]) { result in
@@ -215,6 +120,109 @@ struct PosterBoardView: View {
             if !res {
                 Alertinator.shared.alert(title: "Не удалось импортировать .tendies!", body: PBMsg.imprtFailed)
             }
+        }
+    }
+    
+    @ViewBuilder
+    private func tendiesTile(_ tendies: Binding<TendiesObject>) -> some View {
+        Button {
+            if !tendies.wrappedValue.isOn && selectedTendies.flatMap({ $0.descrNames }).count > 15 {
+                Alertinator.shared.alert(title: "Достигнут лимит обоев!", body: PBMsg.tooManyTendies)
+            } else {
+                tendies.wrappedValue.isOn.toggle()
+            }
+        } label: {
+            VStack(spacing: 8) {
+                Image(systemName: tendies.wrappedValue.targetDescr == .photos ? "play.rectangle" : "photo")
+                    .imageScale(.large)
+                    .foregroundStyle(Color.accentColor)
+                VStack {
+                    Text(tendies.wrappedValue.name)
+                        .lineLimit(1)
+                        .fontWeight(.medium)
+                    Text("Обоев: \(tendies.wrappedValue.descrNames.count)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding()
+            .padding(.vertical, 10)
+            .background {
+                if tendies.wrappedValue.targetDescr == .mercury {
+                    VStack {
+                        Text("M")
+                            .font(.footnote)
+                            .padding(6)
+                            .background(Color.accentColor)
+                            .clipShape(.circle)
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .frame(maxHeight: .infinity)
+                    .padding(12)
+                }
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(Color(.secondarySystemGroupedBackground))
+                    .overlay {
+                        if tendies.wrappedValue.isOn {
+                            RoundedRectangle(cornerRadius: 18)
+                                .strokeBorder(Color.accentColor, lineWidth: 2)
+                        }
+                    }
+            }
+            .contextMenu {
+                Button {
+                    let url = AppURL.pbFolders.appendingPathComponent(tendies.wrappedValue.folderName)
+                    fsHandlers.openInFilesApp(url)
+                } label: {
+                    Label("Показать папку с данными", systemImage: "folder")
+                }
+                
+                Button(role: .destructive) {
+                    withAnimation {
+                        let url = AppURL.pbFolders.appendingPathComponent(tendies.wrappedValue.folderName)
+                        try? fm.removeItem(at: url)
+                        let id = tendies.wrappedValue.id
+                        tendiesArray.removeAll { $0.id == id }
+                    }
+                } label: {
+                    Label("Удалить", systemImage: "trash")
+                }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+    
+    private func applyTapped() {
+        if !hasShownFirstRunMsg {
+            Alertinator.shared.alert(title: "Прежде чем начать...", body: PBMsg.applyInfo, actionLabel: "Продолжить", action: {
+                hasShownFirstRunMsg = true
+                proceedApply()
+            })
+        } else if selectedTendies.flatMap({ $0.descrNames }).count > 5 {
+            Alertinator.shared.alert(title: "Прежде чем начать...", body: PBMsg.limitWarning, actionLabel: "Подтвердить", action: {
+                proceedApply()
+            })
+        } else {
+            proceedApply()
+        }
+    }
+    
+    @MainActor
+    private func proceedApply() {
+        let res = applyObjects(selectedTendies)
+        if !res.0 {
+            if res.1.contains("an item with the same name already exists") {
+                Alertinator.shared.alert(title: "Не удалось применить обои!", body: "Некоторые из выбранных обоев уже добавлены.")
+            } else {
+                Alertinator.shared.alert(title: "Не удалось применить обои!", body: PBMsg.corruption)
+            }
+        } else {
+            Haptic.shared.play(.soft)
+            Alertinator.shared.alert(title: "Перезапустите PosterBoard, чтобы завершить применение!", body: PBMsg.finishApply, showCancel: false, actionLabel: "Продолжить", action: { openApp(withBID: SysBID.poster) })
         }
     }
     
