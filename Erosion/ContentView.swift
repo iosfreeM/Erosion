@@ -14,26 +14,8 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            List {
-                Section {
-                    LogView()
-                        .modifier(TerminalPlatter())
-                } header: {
-                    HeaderLabel("Журнал", symbol: "apple.terminal")
-                } footer: {
-                    Text("Сделано с любовью командой [jailbreak.party](https://jailbreak.party).\nЗаходи в наш [Discord!](https://jailbreak.party/discord)")
-                }
-                
-                Section {
-                    Button("Респринг") {
-                        mgr.shouldRespring = true
-                    }
-                } header: {
-                    HeaderLabel("Действия", symbol: "gear")
-                }
-            }
+            PosterBoardView()
             .navigationTitle("Erosion")
-            .listStyle(.insetGrouped)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
