@@ -33,8 +33,6 @@ struct PosterBoardView: View {
     @AppStorage("hasShownFirstRunMsg") private var hasShownFirstRunMsg = false
     
     @State private var showImporter = false
-    @State private var showMenu = false
-    @State private var actionTendies: TendiesObject? = nil
     let columns = Array(repeating: GridItem(.flexible()), count: device.userInterfaceIdiom == .pad ? 4 : 2)
     
     var body: some View {
@@ -104,12 +102,24 @@ struct PosterBoardView: View {
                                         }
                                     }
                             }
-                            .simultaneousGesture(
-                                LongPressGesture(minimumDuration: 0.5).onEnded { _ in
-                                    Haptic.shared.play(.soft)
-                                    actionTendies = tendies
+                            .contextMenu {
+                                Button {
+                                    let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
+                                    fsHandlers.openInFilesApp(url)
+                                } label: {
+                                    Label("Показать папку с данными", systemImage: "folder")
                                 }
-                            )
+                                
+                                Button(role: .destructive) {
+                                    withAnimation {
+                                        let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
+                                        try? fm.removeItem(at: url)
+                                        tendiesArray.removeAll { $0.id == tendies.id }
+                                    }
+                                } label: {
+                                    Label("Удалить", systemImage: "trash")
+                                }
+                            }
                         }
                     }
                 }
@@ -119,39 +129,6 @@ struct PosterBoardView: View {
         }
         .navigationTitle("Обои")
         .navigationBarTitleDisplayMode(.inline)
-        .legacyMenu(isPresented: $showMenu, items: [
-            LegacyMenuItem(title: "Очистить импорт", symbol: "xmark") {
-                for object in tendiesArray {
-                    let url = AppURL.pbFolders.appendingPathComponent(object.folderName)
-                    try? fm.removeItem(at: url)
-                }
-                tendiesArray.removeAll()
-            },
-            LegacyMenuItem(title: "Сбросить обои", symbol: "trash", isDestructive: true) {
-                let _ = resetWallpapers(for: PBPath.wpKit)
-                let _ = resetWallpapers(for: PBPath.mercury)
-                let _ = resetWallpapers(for: PBPath.photos)
-            },
-            LegacyMenuItem(title: "Открыть PosterBoard", symbol: "arrow.up.right.square", dividerBefore: true) {
-                openApp(withBID: SysBID.poster)
-            }
-        ])
-        .confirmationDialog("", isPresented: Binding(get: { actionTendies != nil }, set: { if !$0 { actionTendies = nil } }), titleVisibility: .hidden) {
-            if let tendies = actionTendies {
-                Button("Показать папку с данными") {
-                    let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
-                    fsHandlers.openInFilesApp(url)
-                }
-                Button("Удалить", role: .destructive) {
-                    withAnimation {
-                        let url = AppURL.pbFolders.appendingPathComponent(tendies.folderName)
-                        try? fm.removeItem(at: url)
-                        tendiesArray.removeAll { $0.id == tendies.id }
-                    }
-                }
-                Button("Отмена", role: .cancel) {}
-            }
-        }
         .onAppear {
             DispatchQueue.global(qos: .userInitiated).async {
                 doSetupStuff()
@@ -171,7 +148,32 @@ struct PosterBoardView: View {
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                LegacyMenuButton(isPresented: $showMenu)
+                Menu {
+                    Button {
+                        for object in tendiesArray {
+                            let url = AppURL.pbFolders.appendingPathComponent(object.folderName)
+                            try? fm.removeItem(at: url)
+                        }
+                        tendiesArray.removeAll()
+                    } label: {
+                        Label("Очистить импорт", systemImage: "xmark")
+                    }
+                    Button(role: .destructive) {
+                        let _ = resetWallpapers(for: PBPath.wpKit)
+                        let _ = resetWallpapers(for: PBPath.mercury)
+                        let _ = resetWallpapers(for: PBPath.photos)
+                    } label: {
+                        Label("Сбросить обои", systemImage: "trash")
+                    }
+                    Divider()
+                    Button {
+                        openApp(withBID: SysBID.poster)
+                    } label: {
+                        Label("Открыть PosterBoard", systemImage: "arrow.up.right.square")
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                }
             }
             
             ToolbarItem(placement: .topBarTrailing) {

@@ -30,105 +30,35 @@ struct GestaltView: View {
     @State private var mgProductType = ""
     
     @State private var showInfoSheet = false
-    @State private var showMenu = false
-    @State private var showCustomKeysNav = false
-    @State private var showGestaltSettingsNav = false
     @State private var idiotButtonTimerComplete = false
-    
-    private var subtypeOptions: [LegacyPickerOption<Int>] {
-        var o = [LegacyPickerOption(label: "Оригинал (\(mgOgSubtype))", value: mgOgSubtype)]
-        if isDynamIslandHD() && doubleSysVrs() < 19.0 {
-            o.append(LegacyPickerOption(label: "Отключить Dynamic Island", value: 2436))
-        }
-        o.append(LegacyPickerOption(label: "iPhone 14 Pro", value: 2436))
-        o.append(LegacyPickerOption(label: "iPhone 14 Pro Max", value: 2796))
-        o.append(LegacyPickerOption(label: "iPhone 15 Pro Max", value: 2976))
-        if doubleSysVrs() >= 18.0 {
-            o.append(LegacyPickerOption(label: "iPhone 16 Pro", value: 2622))
-            o.append(LegacyPickerOption(label: "iPhone 16 Pro Max", value: 2868))
-        }
-        if doubleSysVrs() >= 26.0 {
-            o.append(LegacyPickerOption(label: "iPhone Air", value: 2736))
-        }
-        if doubleSysVrs() >= 27.0 {
-            o.append(LegacyPickerOption(label: "iPhone 18 Pro Max", value: 2670))
-        }
-        if isHomeButtonHD() {
-            o.append(LegacyPickerOption(label: "Жесты iPhone X", value: 2436))
-        }
-        return o
-    }
-    
-    private var productOptions: [LegacyPickerOption<String>] {
-        var o = [LegacyPickerOption(label: "По умолчанию", value: ogMachineName)]
-        func add(_ label: String, _ value: String) { o.append(LegacyPickerOption(label: label, value: value)) }
-        if ogMachineName.contains("Pad") {
-            if doubleSysVrs() >= 17.4 {
-                add("iPad Pro 11-inch (M4)", "iPad16,3")
-                add("iPad Pro 11-inch (M4, Cellular)", "iPad16,4")
-            }
-            add("iPad Pro 11-inch (4th Gen)", "iPad14,3")
-            add("iPad Pro 11-inch (4th Gen, Cellular)", "iPad14,4")
-        } else {
-            add("iPhone 15 Pro", "iPhone16,1")
-            add("iPhone 15 Pro Max", "iPhone16,2")
-            if doubleSysVrs() >= 18.0 {
-                add("iPhone 16", "iPhone17,3")
-                add("iPhone 16 Plus", "iPhone17,4")
-                add("iPhone 16 Pro", "iPhone17,1")
-                add("iPhone 16 Pro Max", "iPhone17,2")
-            }
-            if doubleSysVrs() >= 19.0 {
-                add("iPhone 17", "iPhone18,3")
-                add("iPhone 17 Pro", "iPhone18,1")
-                add("iPhone 17 Pro Max", "iPhone18,2")
-                add("iPhone Air", "iPhone18,4")
-            }
-            if doubleSysVrs() >= 27.0 {
-                add("iPhone 18 Pro", "iPhone19,2")
-                add("iPhone 18 Pro Max", "iPhone19,3")
-                add("iPhone Duo", "iPhone19,4")
-            }
-        }
-        return o
-    }
-    
-    private var legacyMenuItems: [LegacyMenuItem] {
-        var items: [LegacyMenuItem] = [
-            LegacyMenuItem(title: "Откатить твики", symbol: "xmark") {
-                mgRevert()
-            },
-            LegacyMenuItem(title: "Сбросить Gestalt", symbol: "trash", isDestructive: true) {
-                Alertinator.shared.alert(title: "Точно сбросить MobileGestalt?", body: MGMsg.mgReset, actionLabel: "Подтвердить", action: {
-                    do {
-                        try fm.removeItem(at: MGURL.savedGestaltURL)
-                        try fm.removeItem(at: MGURL.fsGestaltURL)
-                        store.mgCurrentDict = NSMutableDictionary()
-                        Alertinator.shared.alert(title: "MobileGestalt успешно сброшен!", body: MGMsg.mgResetComp, showCancel: false, actionLabel: "Выйти из приложения", action: { exitinator() })
-                    } catch {
-                        print("(mg) failed to reset mobilegestalt: \(error.localizedDescription)")
-                        Alertinator.shared.alert(title: "Не удалось сбросить MobileGestalt!", body: AppMsg.opFailed)
-                    }
-                })
-            }
-        ]
-        if showCustomKeys {
-            items.append(LegacyMenuItem(title: "Свои ключи", symbol: "pencil", dividerBefore: true) {
-                showCustomKeysNav = true
-            })
-        }
-        items.append(LegacyMenuItem(title: "Настройки", symbol: "gear", dividerBefore: !showCustomKeys) {
-            showGestaltSettingsNav = true
-        })
-        return items
-    }
     
     var body: some View {
         NavigationStack {
             List {
                 Section {
                     HStack {
-                        LegacyPicker(title: "Подтип", selection: $mgSubtype, options: subtypeOptions)
+                        Picker("Подтип", selection: $mgSubtype) {
+                            Text("Оригинал (\(mgOgSubtype))").tag(mgOgSubtype)
+                            if isDynamIslandHD() && doubleSysVrs() < 19.0 {
+                                Text("Отключить Dynamic Island").tag(2436)
+                            }
+                            Text("iPhone 14 Pro").tag(2436)
+                            Text("iPhone 14 Pro Max").tag(2796)
+                            Text("iPhone 15 Pro Max").tag(2976)
+                            if doubleSysVrs() >= 18.0 {
+                                Text("iPhone 16 Pro").tag(2622)
+                                Text("iPhone 16 Pro Max").tag(2868)
+                            }
+                            if doubleSysVrs() >= 26.0 {
+                                Text("iPhone Air").tag(2736)
+                            }
+                            if doubleSysVrs() >= 27.0 {
+                                Text("iPhone 18 Pro Max").tag(2670)
+                            }
+                            if isHomeButtonHD() {
+                                Text("Жесты iPhone X").tag(2436)
+                            }
+                        }
                         Spacer()
                         Button {
                             Alertinator.shared.alert(title: "О подтипе", body: MGMsg.subtype)
@@ -190,7 +120,37 @@ struct GestaltView: View {
                             }
                     }
                     HStack(spacing: 10) {
-                        LegacyPicker(title: "Подмена модели", selection: $mgProductType, options: productOptions)
+                        Picker("Подмена модели", selection: $mgProductType) {
+                            Text("По умолчанию").tag(ogMachineName)
+                            if ogMachineName.contains("Pad") {
+                                if doubleSysVrs() >= 17.4 {
+                                    Text("iPad Pro 11-inch (M4)").tag("iPad16,3")
+                                    Text("iPad Pro 11-inch (M4, Cellular)").tag("iPad16,4")
+                                }
+                                Text("iPad Pro 11-inch (4th Gen)").tag("iPad14,3")
+                                Text("iPad Pro 11-inch (4th Gen, Cellular)").tag("iPad14,4")
+                            } else {
+                                Text("iPhone 15 Pro").tag("iPhone16,1")
+                                Text("iPhone 15 Pro Max").tag("iPhone16,2")
+                                if doubleSysVrs() >= 18.0 {
+                                    Text("iPhone 16").tag("iPhone17,3")
+                                    Text("iPhone 16 Plus").tag("iPhone17,4")
+                                    Text("iPhone 16 Pro").tag("iPhone17,1")
+                                    Text("iPhone 16 Pro Max").tag("iPhone17,2")
+                                }
+                                if doubleSysVrs() >= 19.0 {
+                                    Text("iPhone 17").tag("iPhone18,3")
+                                    Text("iPhone 17 Pro").tag("iPhone18,1")
+                                    Text("iPhone 17 Pro Max").tag("iPhone18,2")
+                                    Text("iPhone Air").tag("iPhone18,4")
+                                }
+                                if doubleSysVrs() >= 27.0 {
+                                    Text("iPhone 18 Pro").tag("iPhone19,2")
+                                    Text("iPhone 18 Pro Max").tag("iPhone19,3")
+                                    Text("iPhone Duo").tag("iPhone19,4")
+                                }
+                            }
+                        }
                         Button {
                             Alertinator.shared.alert(title: "О подмене устройства", body: isAppleIntellHD() ? MGMsg.spoofUseless : MGMsg.spoofAI)
                         } label: {
@@ -239,46 +199,79 @@ struct GestaltView: View {
             }
             .navigationTitle("MobileGestalt")
             .navigationBarTitleDisplayMode(.inline)
-            .legacyMenu(isPresented: $showMenu, items: legacyMenuItems)
-            .navigationDestination(isPresented: $showCustomKeysNav) {
-                CustomKeyView()
-            }
-            .navigationDestination(isPresented: $showGestaltSettingsNav) {
-                        List {
-                            Section {
-                                Toggle("Сохранять после перезагрузки", isOn: $mgWriteAtomically)
-                                if mgWriteAtomically {
-                                    Toggle("Альтернативный метод", isOn: $mgWriteAltMethod)
-                                }
-                                Button("Сбросить сохранённый Gestalt", role: .destructive) {
-                                    Alertinator.shared.alert(title: "Внимание!", body: MGMsg.mgResetSavWarn, action: {
-                                        try? fm.removeItem(at: MGURL.savedGestaltURL)
-                                        let _ = mgLoadData()
-                                    })
-                                }
-                            } header: {
-                                HeaderLabel("Данные", symbol: "loupe")
-                            }
-                        
-                            Section {
-                                Button("Экспорт текущего Gestalt") {
-                                    presentShareSheet(with: MGURL.fsGestaltURL)
-                                }
-                                Button("Экспорт оригинального Gestalt") {
-                                    presentShareSheet(with: MGURL.savedGestaltURL)
-                                }
-                            }
-                        
-                            Section {
-                                PlainToggle("Показать скрытые твики", infoType: .warning, infoMessage: MGMsg.hidTweakWarn, isOn: $mgOverrideGates)
-                                Toggle("Показать свои ключи", isOn: $showCustomKeys)
-                            }
-                        }
-                .navigationTitle("Настройки Gestalt")
-            }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    LegacyMenuButton(isPresented: $showMenu)
+                    Menu {
+                        Button {
+                            mgRevert()
+                        } label: {
+                            Label("Откатить твики", systemImage: "xmark")
+                        }
+                        
+                        Button(role: .destructive) {
+                            Alertinator.shared.alert(title: "Точно сбросить MobileGestalt?", body: MGMsg.mgReset, actionLabel: "Подтвердить", action: {
+                                do {
+                                    try fm.removeItem(at: MGURL.savedGestaltURL)
+                                    try fm.removeItem(at: MGURL.fsGestaltURL)
+                                    store.mgCurrentDict = NSMutableDictionary()
+                                    Alertinator.shared.alert(title: "MobileGestalt успешно сброшен!", body: MGMsg.mgResetComp, showCancel: false, actionLabel: "Выйти из приложения", action: { exitinator() })
+                                } catch {
+                                    print("(mg) failed to reset mobilegestalt: \(error.localizedDescription)")
+                                    Alertinator.shared.alert(title: "Не удалось сбросить MobileGestalt!", body: AppMsg.opFailed)
+                                }
+                            })
+                        } label: {
+                            Label("Сбросить Gestalt", systemImage: "trash")
+                        }
+                        
+                        Divider()
+                        
+                        if showCustomKeys {
+                            NavigationLink(destination: CustomKeyView()) {
+                                Label("Свои ключи", systemImage: "pencil")
+                            }
+                        }
+                        
+                        // tweak-specific settings
+                        NavigationLink {
+                            List {
+                                Section {
+                                    Toggle("Сохранять после перезагрузки", isOn: $mgWriteAtomically)
+                                    if mgWriteAtomically {
+                                        Toggle("Альтернативный метод", isOn: $mgWriteAltMethod)
+                                    }
+                                    Button("Сбросить сохранённый Gestalt", role: .destructive) {
+                                        Alertinator.shared.alert(title: "Внимание!", body: MGMsg.mgResetSavWarn, action: {
+                                            try? fm.removeItem(at: MGURL.savedGestaltURL)
+                                            let _ = mgLoadData()
+                                        })
+                                    }
+                                } header: {
+                                    HeaderLabel("Данные", symbol: "loupe")
+                                }
+                                
+                                Section {
+                                    Button("Экспорт текущего Gestalt") {
+                                        presentShareSheet(with: MGURL.fsGestaltURL)
+                                    }
+                                    Button("Экспорт оригинального Gestalt") {
+                                        presentShareSheet(with: MGURL.savedGestaltURL)
+                                    }
+                                }
+                                
+                                Section {
+                                    PlainToggle("Показать скрытые твики", infoType: .warning, infoMessage: MGMsg.hidTweakWarn, isOn: $mgOverrideGates)
+                                    Toggle("Показать свои ключи", isOn: $showCustomKeys)
+                                }
+                            }
+                            .navigationTitle("Настройки Gestalt")
+                        } label: {
+                            Label("Настройки", systemImage: "gear")
+                        }
+                    } label: {
+                        Label("Меню", systemImage: "ellipsis")
+                            .labelStyle(.iconOnly)
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Применить", role: .adaptiveConfirm) {
