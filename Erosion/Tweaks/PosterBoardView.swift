@@ -49,19 +49,13 @@ struct PosterBoardView: View {
                 } label: {
                     ButtonLabel("Выбрать Tendies", symbol: "doc.fill")
                 }
-                .buttonStyle(RectangleButtonStyle())
+                .buttonStyle(RectangleButtonStyle(color: .green))
                 .listRowInsets(EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
             } header: {
                 HeaderLabel(versionLabel, symbol: "info.circle.fill")
             }
             
-            if tendiesArray.isEmpty {
-                Section {
-                    CompactAlert(title: "Нет импортированных tendies!", symbol: "exclamationmark.triangle.fill", text: PBMsg.noTendies)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                }
-            } else {
+            if !tendiesArray.isEmpty {
                 Section {
                     LazyVGrid(columns: columns) {
                         ForEach($tendiesArray) { $tendies in
