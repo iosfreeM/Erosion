@@ -8,7 +8,7 @@
 import SwiftUI
 
 var creditCell: CGFloat {
-    if #available(iOS 19.0, *) { return 14 } else { return 16 }
+    return 16 
 }
 
 struct LinkCreditCell: View {
@@ -17,7 +17,7 @@ struct LinkCreditCell: View {
     var description: String
     var url: String
     @Environment(\.openURL) var openURL
-    
+
     var body: some View {
         Button {
             if !url.isEmpty { openURL(URL(string: url)!) }
@@ -50,27 +50,18 @@ struct LinkCreditCell: View {
 // icon for credits cell
 struct LinkCreditIcon: View {
     var image: Image
-    
+
     var body: some View {
-        if #available(iOS 19.0, *) {
-            image
-                .resizable()
-                .scaledToFit()
-                .frame(width: 40, height: 40)
-                .background(Color(.systemGray6))
-                .clipShape(.capsule)
-                .glassEffect(.regular, in: .capsule)
-        } else {
-            image
-                .resizable()
-                .scaledToFit()
-                .frame(width: 40, height: 40)
-                .background(Color(.systemGray6))
-                .clipShape(.rect(cornerRadius: 12))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.primary.opacity(0.2), lineWidth: 1)
-                }
-        }
+        image
+            .resizable()
+            .scaledToFit()
+            .frame(width: 40, height: 40)
+            .background(Color(.systemGray6))
+            .clipShape(.rect(cornerRadius: 12))
+            .overlay {
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.primary.opacity(0.2), lineWidth: 1)
+                    }
+
     }
 }
