@@ -21,6 +21,7 @@ struct KeypadView: View {
     let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
     @State private var size: KPSize = KPSize.defSize
     @State private var showSizeAlert = false
+    @State private var showMenu = false
     @State private var custW = 0
     @State private var custH = 0
     @State private var showFileImporter = false
@@ -38,9 +39,10 @@ struct KeypadView: View {
                     Text("Размер клавиш")
                     Picker("", selection: $size) {
                         ForEach(KPSize.allCases, id: \.self) { kpSize in
-                            Text(kpSize.label + (kpSize == .custom ? " (\(custW)x\(custH))" : "")).tag(kpSize)
+                            Text(kpSize.label).tag(kpSize)
                         }
                     }
+                    .pickerStyle(.segmented)
                     .alert("Какой размер клавиш вы хотите задать?", isPresented: $showSizeAlert) {
                         TextField("Ширина", value: $custW, format: .number)
                             .keyboardType(.numberPad)
@@ -59,6 +61,11 @@ struct KeypadView: View {
                         } else {
                             showSizeAlert.toggle()
                         }
+                    }
+                    if size == .custom {
+                        Text("\(custW)x\(custH)")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .padding(6)
@@ -86,50 +93,37 @@ struct KeypadView: View {
         .navigationTitle(isPad() ? "" : "Темы набора номера")
         .frame(maxWidth: 325)
         .navigationBarTitleDisplayMode(.inline)
+        .legacyMenu(isPresented: $showMenu, items: [
+            LegacyMenuItem(title: "Маскировать клавиши", symbol: "circle") {
+                kpMgr.maskKeysIntoCircle(size: size, custW: custW, custH: custH)
+            },
+            LegacyMenuItem(title: "Получить текущие клавиши", symbol: "goforward") {
+                size = .defSize
+                kpMgr.getCurrentKeypads()
+            },
+            LegacyMenuItem(title: "Открыть Телефон", symbol: "arrow.up.right.square") {
+                openApp(withBID: SysBID.phone)
+            },
+            LegacyMenuItem(title: "Очистить клавиши", symbol: "xmark", dividerBefore: true) {
+                size = .defSize
+                kpMgr.clearKeypads()
+            },
+            LegacyMenuItem(title: "Сбросить клавиши", symbol: "trash", isDestructive: true) {
+                Alertinator.shared.alert(title: "Точно сбросить клавиши?", body: KPMsg.resetWarn, actionLabel: "Подтвердить", action: {
+                    let res = kpMgr.resetKeypadItems()
+                    if res {
+                        kpMgr.mpKeypad = emptyKeypadArray
+                        kpMgr.getCurrentKeypads()
+                        Alertinator.shared.alert(title: "Клавиши набора номера успешно сброшены!", body: KPMsg.applyComp)
+                    } else {
+                        Alertinator.shared.alert(title: "Не удалось сбросить клавиши набора номера!", body: AppMsg.opFailed)
+                    }
+                })
+            }
+        ])
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        kpMgr.maskKeysIntoCircle(size: size, custW: custW, custH: custH)
-                    } label: {
-                        Label("Маскировать клавиши", systemImage: "circle")
-                    }
-                    Button {
-                        size = .defSize
-                        kpMgr.getCurrentKeypads()
-                    } label: {
-                        Label("Получить текущие клавиши", systemImage: "goforward")
-                    }
-                    Button {
-                        openApp(withBID: SysBID.phone)
-                    } label: {
-                        Label("Открыть Телефон", systemImage: "arrow.up.right.square")
-                    }
-                    Divider()
-                    Button {
-                        size = .defSize
-                        kpMgr.clearKeypads()
-                    } label: {
-                        Label("Очистить клавиши", systemImage: "xmark")
-                    }
-                    Button(role: .destructive) {
-                        Alertinator.shared.alert(title: "Точно сбросить клавиши?", body: KPMsg.resetWarn, actionLabel: "Подтвердить", action: {
-                            let res = kpMgr.resetKeypadItems()
-                            if res {
-                                kpMgr.mpKeypad = emptyKeypadArray
-                                kpMgr.getCurrentKeypads()
-                                Alertinator.shared.alert(title: "Клавиши набора номера успешно сброшены!", body: KPMsg.applyComp)
-                            } else {
-                                Alertinator.shared.alert(title: "Не удалось сбросить клавиши набора номера!", body: AppMsg.opFailed)
-                            }
-                        })
-                    } label: {
-                        Label("Сбросить клавиши", systemImage: "trash")
-                    }
-                } label: {
-                    Label("Меню", systemImage: "ellipsis")
-                        .labelStyle(.iconOnly)
-                }
+                LegacyMenuButton(isPresented: $showMenu)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Импорт") {

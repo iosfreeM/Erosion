@@ -25,6 +25,7 @@ struct ConfigView: View {
     @State private var ccCurrentDict = NSMutableDictionary()
     @State private var footnoteText = ""
     @State private var supervised = false
+    @State private var showMenu = false
     @State private var orgName = ""
 
     var body: some View {
@@ -85,21 +86,17 @@ struct ConfigView: View {
                 }
             }
             .navigationTitle("Конфигурации")
+            .legacyMenu(isPresented: $showMenu, items: [
+                LegacyMenuItem(title: "Сбросить твики", symbol: "gobackward") {
+                    Alertinator.shared.alert(title: "Точно сбросить твики?", body: CNMsg.resetInfo, actionLabel: "Подтвердить", action: {
+                        reset()
+                    })
+                }
+            ])
             .toolbar {
                 // Skadz 2026-12-11: come and unfuck this if you wish lung, or just put it back idk.. i just never liked how it was a vague single icon back arrow in the toolbar always, maybe it could be red or something with a trashcan or x idk.. go get em
                 ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button {
-                            Alertinator.shared.alert(title: "Точно сбросить твики?", body: CNMsg.resetInfo, actionLabel: "Подтвердить", action: {
-                                reset()
-                            })
-                        } label: {
-                            Label("Сбросить твики", systemImage: "gobackward")
-                        }
-                    } label: {
-                        Label("Меню", systemImage: "ellipsis")
-                            .labelStyle(.iconOnly)
-                    }
+                    LegacyMenuButton(isPresented: $showMenu)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Применить", role: .adaptiveConfirm) {
