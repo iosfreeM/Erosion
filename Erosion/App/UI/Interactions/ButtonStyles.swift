@@ -9,51 +9,32 @@ import SwiftUI
 
 struct ConfirmButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
-    
+
     func makeBody(configuration: Configuration) -> some View {
-        if #available(iOS 19.0, *) {
-            configuration.label
-                .buttonStyle(.plain)
-                .foregroundStyle(isEnabled ? Color(.label) : .gray)
-                .fontWeight(.medium)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .contentShape(.capsule)
-                .glassEffect(.regular.interactive().tint(isEnabled ? .blue : Color.clear), in: .capsule)
-        } else {
-            configuration.label
-                .buttonStyle(.plain)
-                .foregroundStyle(isEnabled ? Color(.label) : .gray)
-                .fontWeight(.medium)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .contentShape(.capsule)
-                .background(isEnabled ? Color.accentColor : Color(.systemGray), in: .capsule)
-        }
+        configuration.label
+            .buttonStyle(.plain)
+            .foregroundStyle(isEnabled ? Color(.label) : .gray)
+            .fontWeight(.medium)
+            .frame(maxWidth: .infinity)
+            .padding()
+            .contentShape(.capsule)
+            .background(isEnabled ? Color.accentColor : Color(.systemGray), in: .capsule)
+
     }
 }
 
 struct ActionButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
-    
+
     func makeBody(configuration: Configuration) -> some View {
-        if #available(iOS 19.0, *) {
-            configuration.label
-                .buttonStyle(.plain)
-                .foregroundStyle(isEnabled ? Color(.label) : .gray)
-                .fontWeight(.medium)
-                .padding()
-                .contentShape(.capsule)
-                .glassEffect(.regular.interactive(), in: .capsule)
-        } else {
-            configuration.label
-                .buttonStyle(.plain)
-                .foregroundStyle(isEnabled ? Color(.label) : .gray)
-                .fontWeight(.medium)
-                .padding()
-                .contentShape(.capsule)
-                .background(isEnabled ? Color.accentColor : Color(.systemGray), in: .capsule)
-        }
+        configuration.label
+            .buttonStyle(.plain)
+            .foregroundStyle(isEnabled ? Color(.label) : .gray)
+            .fontWeight(.medium)
+            .padding()
+            .contentShape(.capsule)
+            .background(isEnabled ? Color.accentColor : Color(.systemGray), in: .capsule)
+
     }
 }
 
@@ -62,41 +43,31 @@ struct RectangleButtonStyle<S: Shape>: PrimitiveButtonStyle {
     var shape: S
     var useFullWidth: Bool
     @Environment(\.isEnabled) private var isEnabled
-    
+
     init(color: Color = .accentColor, foregroundStyle: Color = .accentColor, shape: S = RoundedRectangle(cornerRadius: cornerRad.component), useFullWidth: Bool = true) {
         self.color = color
         self.shape = shape
         self.useFullWidth = useFullWidth
     }
-    
+
     func makeBody(configuration: Configuration) -> some View {
-        if #available(iOS 19.0, *) {
-            configuration.label
-                .buttonStyle(.plain)
-                .foregroundStyle(isEnabled ? color : .gray)
-                .frame(maxWidth: useFullWidth ? .infinity : nil)
-                .padding()
-                .contentShape(shape)
-                .glassEffect(.regular.interactive().tint(isEnabled ? color.opacity(0.2) : Color(.systemGray).opacity(0.2)), in: AnyShape(shape))
-                .onTapGesture(perform: configuration.trigger)
-        } else {
-            configuration.label
-                .buttonStyle(.plain)
-                .foregroundStyle(isEnabled ? color : .gray)
-                .frame(maxWidth: useFullWidth ? .infinity : nil)
-                .padding()
-                .contentShape(shape)
-                .background(isEnabled ? color.opacity(0.2) : Color(.systemGray).opacity(0.2), in: shape)
-                .background(.ultraThinMaterial, in: shape)
-                .onTapGesture(perform: configuration.trigger)
-                .modifier(FadeAnimation())
-        }
+        configuration.label
+            .buttonStyle(.plain)
+            .foregroundStyle(isEnabled ? color : .gray)
+            .frame(maxWidth: useFullWidth ? .infinity : nil)
+            .padding()
+            .contentShape(shape)
+            .background(isEnabled ? color.opacity(0.2) : Color(.systemGray).opacity(0.2), in: shape)
+            .background(.ultraThinMaterial, in: shape)
+            .onTapGesture(perform: configuration.trigger)
+            .modifier(FadeAnimation())
+
     }
 }
 
 struct FadeAnimation: ViewModifier {
     @State private var shouldAnimate: Bool = false
-    
+
     func body(content: Content) -> some View {
         content
             .opacity(shouldAnimate ? 0.8 : 1.0)
