@@ -95,7 +95,7 @@ struct ErosionApp: App {
                 group = wq.getAppGroup()
                 if group == "group.com.jbdotparty.Erosion.WQ" && !AppInfo.isDebug {
                     // Idiot checker - Skadz 2026-11-09
-                    Alertinator.shared.alert(title: "Используется App Group по умолчанию!", body: "Erosion не смог определить ID своей App Group и будет использовать значение по умолчанию. Эксплойт, скорее всего, не сработает, а твики не будут работать. Если вы используете LiveContainer или платный/корпоративный сертификат, причина, вероятно, в этом. Рекомендуется установить Erosion через свой Apple ID с помощью надёжного инструмента. Пожалуйста, не обращайтесь за поддержкой, если что-то не работает.", showCancel: false, actionLabel: "Понимаю и не буду жаловаться.", action: {})
+                    Alertinator.shared.alert(title: "Используется App Group по умолчанию!", body: "GhostBoard не смог определить ID своей App Group и будет использовать значение по умолчанию. Эксплойт, скорее всего, не сработает, а твики не будут работать. Если вы используете LiveContainer или платный/корпоративный сертификат, причина, вероятно, в этом. Рекомендуется установить GhostBoard через свой Apple ID с помощью надёжного инструмента. Пожалуйста, не обращайтесь за поддержкой, если что-то не работает.", showCancel: false, actionLabel: "Понимаю и не буду жаловаться.", action: {})
                 }
                 print("(wq) Using app group: \(group)")
             }
@@ -103,7 +103,7 @@ struct ErosionApp: App {
                 await UpdateChecker.shared.getLatestUpdate()
                 
                 if let update = UpdateChecker.shared.availableUpdate {
-                    Alertinator.shared.alert(title: "Доступно обновление!", body: "Вышла новая версия Erosion (\(update.name))! Открыть страницу релиза?", actionLabel: "Открыть", action: {
+                    Alertinator.shared.alert(title: "Доступно обновление!", body: "Вышла новая версия GhostBoard (\(update.name))! Открыть страницу релиза?", actionLabel: "Открыть", action: {
                         openURL(update.url)
                     })
                 }

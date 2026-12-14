@@ -15,7 +15,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             PosterBoardView()
-            .navigationTitle("Erosion")
+            .navigationTitle("GhostBoard")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
