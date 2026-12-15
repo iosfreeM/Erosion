@@ -83,8 +83,9 @@ struct KeypadView: View {
                 .padding(.top, 10)
             }
         }
-        .navigationTitle(isPad() ? "" : "Темы набора номера")
         .frame(maxWidth: 325)
+        .frame(maxWidth: .infinity)
+        .navigationTitle(isPad() ? "" : "Темы набора номера")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -138,10 +139,13 @@ struct KeypadView: View {
             }
         }
         .onAppear {
-            if !fm.isReadableFile(atPath: mpContainerPath) {
-                let _ = wq.grantAccess(path: mpContainerPath)
+            // тяжёлую работу откладываем, пока идёт анимация перехода
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                if !fm.isReadableFile(atPath: mpContainerPath) {
+                    let _ = wq.grantAccess(path: mpContainerPath)
+                }
+                kpMgr.getCurrentKeypads(size: size, saveOgData: true)
             }
-            kpMgr.getCurrentKeypads(size: size, saveOgData: true)
         }
         .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.item]) { result in
             handleImport(result)
