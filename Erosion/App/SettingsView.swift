@@ -112,6 +112,7 @@ struct SettingsView: View {
                 
                 Section {
                     LinkCreditCell(image: Image("mtech"), name: "Mtech", description: "Разработчик GhostBoard: дизайн, перевод и сборка.", url: "https://t.me/mtech2027")
+                    LinkCreditCell(image: Image("povkamopk"), name: "povkamopk", description: "Придумал идею логотипа.", url: "https://t.me/povkamopk")
                     LinkCreditCell(image: Image("lunginspector"), name: "lunginspector", description: "Автор оригинального проекта Erosion: твики и интерфейс.", url: "https://github.com/lunginspector")
                     LinkCreditCell(image: Image("skadz108"), name: "Skadz", description: "Мейнтейнер и разработчик проекта, исправления и работа над бэкендом.", url: "https://github.com/skadz108")
                     LinkCreditCell(image: Image("forcequit"), name: "forcequit", description: "Побег из песочницы worse_query и метод перебора контейнеров.", url: "https://github.com/forcequitOS")
